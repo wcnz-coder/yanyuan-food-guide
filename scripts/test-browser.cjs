@@ -8,8 +8,8 @@ const filename=path.resolve(process.env.GUIDE_HTML || path.join(__dirname,'../in
 const updated=true;
 const engine=process.argv[2]||'chromium';
 const baseline=process.env.GUIDE_BASELINE==='1';
-const total=baseline?64:79;
-const counts=baseline?[20,28,16]:[27,35,17];
+const total=baseline?64:91;
+const counts=baseline?[20,28,16]:[33,39,19];
 const hash=baseline?'a2114bb36375376dff4625729c8fa914cef9e593a8590e93a5b8fddba398c057':createHash('sha256').update(readFileSync(path.join(__dirname,'../assets/author-avatar.jpg'))).digest('hex');
 const newItems=[
   ['农园 · 三楼','烧椒肥牛',4],['农园 · 三楼','鸭血粉丝',3],['家园 · 三楼','麻辣烫',3],
@@ -17,6 +17,10 @@ const newItems=[
   ['29地下甜工社','红油青柠千层',3],['小北奶站','草莓牛奶',4],['教师之家','炙烤熔岩酸奶芝士蛋糕',5],
   ['教师之家 · 台湾美食节','宝岛盐酥鸡',4],['教师之家','小卤肉河粉',3],['教师之家','大肠包小肠',2],
   ['教师之家','台式卤肉饭',4],['教师之家','抹茶栗子蒙布朗',4],['教师之家','士林炸鸡排',3],
+  ['艺园 · 二楼','脱骨辣子鸡',3],['艺园 · 二楼','麻辣牛肉方便面',3],['29地下甜工社','奥利奥巧克力毛巾卷',4],
+  ['艺园 · 二楼','剁椒炒蛋',4],['学一','苹果糖',4],['29地下','麻糍',4],
+  ['艺园 · 二楼','蛋炒饭',2],['餐车','香辣鸡腿饭加海带红烧肉',3],['家园 · 三楼','炒烤肉饭',3],
+  ['艺园 · 一楼','黄焖排骨（辣）',5],['29地下甜工社','岩烧芋泥（名称待确认）',2],['勺西','乳酪蛋糕',4],
 ];
 const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],['土耳其烤肉羊','土耳其烤羊肉'],['勺西 烤羊','土耳其烤羊肉']];
 (async()=>{
@@ -40,6 +44,8 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         for(const [place,name,rating] of newItems) assert.equal(rows.filter(r=>r[0]===place&&r[1]===name&&r[2]===rating).length,baseline?0:1,name);
         assert.equal(await root.locator('.ys-byline strong').textContent(),'灰皂沫.🛁');
         assert.equal(await root.locator('.ys-special').filter({hasText:'炙烤熔岩酸奶芝士蛋糕'}).count(),baseline?0:1);
+        assert.equal(await root.locator('.ys-special').filter({hasText:'黄焖排骨（辣）'}).count(),baseline?0:1);
+        assert.equal(await root.locator('.ys-special').count(),baseline?4:6);
         const avatar=root.locator('img[alt="作者头像"]');
         assert.equal(await avatar.count(),updated?1:0);
         if(updated){
@@ -97,7 +103,7 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
           console.log(engine+' JS off: '+total+' cards; 作者头像='+Number(updated)+'; anchor works; '+widths[1]+'px.');
         }
         assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-        console.log('Checked '+total+' cards ('+counts.join('/')+'), '+(baseline?0:15)+' new entries, and avatar SHA256 '+hash);
+        console.log('Checked '+total+' cards ('+counts.join('/')+'), '+(baseline?0:newItems.length)+' new entries, and avatar SHA256 '+hash);
       }finally{await ctx.close()}
     }
   }finally{await browser.close()}

@@ -478,16 +478,14 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
   transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s ease;
   overflow: visible;
 }
-/* Top 2 hero picks span 3 cols each; bottom 3 span 2 cols each -> balanced 2 + 3 bento! */
-.ys .ys-special:nth-child(1),
-.ys .ys-special:nth-child(2) { grid-column: span 3; }
-
+/* Balanced 3 + 3 bento grid for 6 five-star picks */
 /* Distinct appetizing pastel postcard palettes */
 .ys .ys-special:nth-child(1) { --sp-bg: #fff0e7; --sp-lip: #efbfb0; --sp-tape: rgba(242, 134, 122, .45); --sp-badge: #fffaf3; --sp-ink: var(--berry-deep); }
 .ys .ys-special:nth-child(2) { --sp-bg: #fff5d9; --sp-lip: #ebd08c; --sp-tape: rgba(125, 191, 126, .45); --sp-badge: #ffea9c; --sp-ink: var(--honey-deep); }
 .ys .ys-special:nth-child(3) { --sp-bg: #eef7ec; --sp-lip: #beddb9; --sp-tape: rgba(247, 198, 94, .52); --sp-badge: #fffdf8; --sp-ink: #386f42; }
 .ys .ys-special:nth-child(4) { --sp-bg: #eef5ff; --sp-lip: #bfd4f2; --sp-tape: rgba(246, 152, 174, .46); --sp-badge: #fffdf8; --sp-ink: #385a8a; }
 .ys .ys-special:nth-child(5) { --sp-bg: #fdf0f6; --sp-lip: #ebbdd2; --sp-tape: rgba(154, 199, 245, .52); --sp-badge: #fffdf8; --sp-ink: #9d3a64; }
+.ys .ys-special:nth-child(6) { --sp-bg: #f4f0ff; --sp-lip: #cfc3ee; --sp-tape: rgba(245, 178, 122, .48); --sp-badge: #fffdf8; --sp-ink: #644594; }
 
 /* Cute translucent washi-tape strip pinned at top center */
 .ys .ys-special::before {
@@ -547,15 +545,12 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
 .ys .ys-special strong {
   font-family: var(--notes-face);
   font-weight: 700;
-  font-size: clamp(21px, 2.2vw, 26px);
+  font-size: clamp(19px, 1.75vw, 22.5px);
   letter-spacing: .015em;
   line-height: 1.3;
   color: var(--cocoa);
   margin: 2px 0 4px;
   text-wrap: balance;
-}
-.ys .ys-special:nth-child(n+3) strong {
-  font-size: clamp(18.5px, 1.55vw, 21.5px);
 }
 .ys .ys-special small {
   font-family: var(--read-face);
@@ -755,7 +750,7 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
 }
 .ys .ys-pick button:hover { background: var(--berry); color: #fffdf8; }
 
-/* ========== 9. 79 KAWAII DISH TASTING CARDS ========== */
+/* ========== 9. 91 KAWAII DISH TASTING CARDS ========== */
 .ys .ys-grid {
   gap: 16px;
   background: transparent;
@@ -1020,9 +1015,6 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
 @media (max-width: 860px) {
   .ys .ys-specials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ys .ys-special { grid-column: auto; }
-  /* First card spans full row so 1 + 2 + 2 = 5 with zero orphan! */
-  .ys .ys-special:nth-child(1) { grid-column: 1 / -1; }
-  .ys .ys-special:nth-child(2) { grid-column: auto; }
 }
 @media (max-width: 860px) and (min-width: 581px) {
   .ys .ys-strip { gap: 8px; }
