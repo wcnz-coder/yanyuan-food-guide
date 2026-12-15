@@ -375,38 +375,42 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
 
 /* ========== 3. PERSONAL DIARY MASTHEAD ========== */
 .ys .ys-top {
-  min-height: 66px;
-  padding: 9px 18px 9px 12px;
-  gap: 14px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 56px;
+  margin-inline: auto;
+  padding: 7px 15px 7px 8px;
+  gap: 10px;
   background: var(--cream-card);
   border: 2px solid var(--cocoa-line);
   border-radius: 999px;
   box-shadow: 0 4px 0 #ebd4b7, 0 8px 20px rgba(74, 46, 37, .06);
 }
 .ys .ys-avatar {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   border: 2px solid var(--cocoa-line);
   box-shadow: 0 2px 0 #eebdb0;
 }
 .ys .ys-byline {
   color: var(--cocoa);
-  font-family: var(--notes-face);
+  font-family: var(--read-face);
   font-size: 23px;
   font-weight: 400;
-  letter-spacing: .035em;
+  letter-spacing: .02em;
 }
 .ys .ys-top::before {
   content: "";
   order: 1;
-  flex: 1;
-  border-top: 1px dashed #dfbd96;
+  flex: 0 0 1px;
+  height: 16px;
+  background: #dfbd96;
 }
 .ys .ys-top::after {
   content: "";
   order: 2;
-  flex: 0 0 32px;
-  height: 32px;
+  flex: 0 0 28px;
+  height: 28px;
   background: var(--sticker-rice) center / contain no-repeat;
   transform: rotate(-8deg);
   filter: var(--sticker-shadow);
@@ -1254,9 +1258,9 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
   border-radius: 16px;
   background: var(--honey-soft);
   color: var(--cocoa-soft);
-  font-family: var(--notes-face);
-  font-size: 15px;
-  letter-spacing: .08em;
+  font-family: var(--read-face);
+  font-size: 16px;
+  letter-spacing: .04em;
 }
 .ys .ys-footer::before,
 .ys .ys-footer::after {
@@ -1278,15 +1282,10 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
 }
 @media (max-width: 580px) {
   .ys .ys-shell { padding-top: 10px; }
-  .ys .ys-top {
-    padding: 7px 11px;
-    min-height: 54px;
-    border-radius: 24px;
-  }
-  .ys .ys-top { gap: 9px; }
-  .ys .ys-byline { font-size: 18px; }
+  .ys .ys-top { padding: 6px 11px 6px 6px; min-height: 50px; gap: 8px; }
+  .ys .ys-byline { font-size: 19px; }
   .ys .ys-avatar { width: 34px; height: 34px; }
-  .ys .ys-top::after { flex-basis: 26px; height: 26px; }
+  .ys .ys-top::after { flex-basis: 24px; height: 24px; }
   .ys .ys-hero { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
   .ys .ys-copy { padding: 26px 22px 28px; }
   .ys .ys-hero h1 {

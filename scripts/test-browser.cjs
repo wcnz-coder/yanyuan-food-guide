@@ -63,6 +63,20 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
           assert.equal((await root.locator('.ys-top').textContent()).trim(),'个人试吃手记');
           assert.equal((await root.locator('.ys-footer').textContent()).trim(),'个人试吃手记');
           assert.ok(!(await root.textContent()).includes('饭点编辑部'));
+          const signatureStyle=await root.evaluate(async el=>{
+            await document.fonts.ready;
+            const header=el.querySelector('.ys-top');
+            const shell=el.querySelector('.ys-shell');
+            const label=header.querySelector('.ys-byline');
+            const footer=el.querySelector('.ys-footer > span');
+            const {width}=header.getBoundingClientRect();
+            const gutterDiff=Math.abs((header.getBoundingClientRect().left-shell.getBoundingClientRect().left)
+              -(shell.getBoundingClientRect().right-header.getBoundingClientRect().right));
+            return {width,gutterDiff,headerFont:getComputedStyle(label).fontFamily,footerFont:getComputedStyle(footer).fontFamily};
+          });
+          assert.ok(signatureStyle.width<280 && signatureStyle.gutterDiff<2,JSON.stringify(signatureStyle));
+          assert.match(signatureStyle.headerFont,/^"Yanyuan Reading"/);
+          assert.equal(signatureStyle.headerFont,signatureStyle.footerFont);
         }else{
           assert.equal(await root.locator('.ys-byline strong').textContent(),'灰皂沫.🛁');
         }
