@@ -287,13 +287,28 @@ html { scrollbar-color: #ce9d71 #fff7e6; scroll-padding-block: 12px; }
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px;
 }
 .ys-card {
-  --tint: #fff0e7; --tint-text: #a13928; --sticker: var(--sticker-rice);
+  /* Original rank colors, scoped to the tasting notes. */
+  --tier-accent: #b23225;
+  --tier-bar: #e85d4d;
+  --tier-pale: #fff4ef;
+  --tier-edge: #ebb1a3;
+  --tier-lip: #efbfb3;
+  --tier-star: #ffbe3b;
+  --tier-outline: #543428;
+  --sticker: var(--sticker-rice);
   display: flex; flex-direction: column; position: relative;
-  padding: 17px 22px 21px; border-radius: 18px; background: var(--paper); border: 1.5px solid #e2cdb2;
-  box-shadow: 0 3px 6px #54332309;
+  padding: 17px 22px 21px; border-radius: 18px;
+  background: var(--tier-pale); border: 2px solid var(--tier-outline); border-top: 7px solid var(--tier-bar);
+  box-shadow: 0 5px 0 var(--tier-lip), 0 8px 18px rgba(74, 46, 37, .06);
 }
-.ys-card[data-tier="mid"] { --tint: #fff3cb; --tint-text: #815019; }
-.ys-card[data-tier="black"] { --tint: #f0ecf7; --tint-text: #645475; }
+.ys-card[data-tier="mid"] {
+  --tier-accent: #9c5a0a; --tier-bar: #eba52b; --tier-pale: #fffbef;
+  --tier-edge: #e7c985; --tier-lip: #ebd298; --tier-star: #f7b831;
+}
+.ys-card[data-tier="black"] {
+  --tier-accent: #544b61; --tier-bar: #7b708b; --tier-pale: #f7f4fb;
+  --tier-edge: #ccc3d9; --tier-lip: #d6cee2; --tier-star: #9388a3;
+}
 .ys-card[data-kind="bread"] { --sticker: var(--sticker-bread); }
 .ys-card[data-kind="noodle"] { --sticker: var(--sticker-noodle); }
 .ys-card[data-kind="drink"] { --sticker: var(--sticker-milk); }
@@ -303,11 +318,16 @@ html { scrollbar-color: #ce9d71 #fff7e6; scroll-padding-block: 12px; }
 .ys-card[data-kind="rice"] { --sticker: var(--sticker-onigiri); }
 .ys-cardtop { display: flex; align-items: center; gap: 8px; min-height: 37px; }
 .ys-cardtop i { width: 35px; height: 35px; margin-left: -2px; transform: rotate(-7deg); }
-.ys-local { padding: 3px 9px; color: var(--tint-text); background: var(--tint); border-radius: 7px; }
+.ys-local {
+  padding: 3px 9px; color: var(--tier-accent); background: rgba(255, 253, 248, .92);
+  border: 1px solid var(--tier-edge); border-radius: 7px;
+}
 .ys-card .ys-book { margin: -5px -9px -5px auto; flex: none; width: 42px; height: 42px; border-radius: 50%; color: #8e7663; }
 .ys-card .ys-book[aria-pressed="true"] { color: var(--red); }
 .ys-card h3 { font: 400 24px/1.35 var(--notes); -webkit-text-stroke: .5px; margin: 10px 0 6px; text-wrap: balance; }
 .ys-card .ys-score { margin: 0 0 13px; }
+.ys-card .ys-star.is-on { fill: var(--tier-star); stroke: var(--tier-outline); stroke-width: 1.9; }
+.ys-card .ys-star.is-off { fill: #f3e7d5; stroke: #d7bfa2; stroke-width: 1.6; }
 .ys-card p { font: 400 17px/1.66 var(--read); }
 .ys-card .ys-quote { color: #3c2a22; -webkit-text-stroke: .2px; }
 .ys-card .ys-detail { margin-top: 6px; color: #695348; font-size: 16px; }

@@ -89,6 +89,18 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         if(!baseline){
           assert.equal(await root.locator('.ys-special .ys-plate, .ys-special img').count(),0);
           assert.equal(await root.locator('.ys-special-meta .ys-score[aria-label="5 星"]').count(),6);
+          const colorChecks={
+            red:['rgb(255, 244, 239)','rgb(232, 93, 77)','rgb(255, 190, 59)'],
+            mid:['rgb(255, 251, 239)','rgb(235, 165, 43)','rgb(247, 184, 49)'],
+            black:['rgb(247, 244, 251)','rgb(123, 112, 139)','rgb(147, 136, 163)']
+          };
+          for(const [tier,palette] of Object.entries(colorChecks)){
+            const values=await root.locator('.ys-card[data-tier="'+tier+'"]').first().evaluate(card=>{
+              const style=getComputedStyle(card);
+              return [style.backgroundColor,style.borderTopColor,getComputedStyle(card.querySelector('.ys-star.is-on')).fill];
+            });
+            assert.deepEqual(values,palette);
+          }
           {
             const [selector,file]=['.ys-figure','hero.webp'];
             const img=await root.locator(selector).first().evaluate(async el=>{
