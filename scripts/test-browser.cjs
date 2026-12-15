@@ -58,7 +58,14 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         assert.deepEqual(await Promise.all(['red','mid','black'].map(t=>root.locator('.ys-card[data-tier="'+t+'"]').count())),counts);
         const rows=await cards.evaluateAll(els=>els.map(el=>[el.querySelector('.ys-local').textContent,el.querySelector('h3').textContent,Number(el.querySelector('.ys-score').getAttribute('aria-label').split(' ')[0])]));
         for(const [place,name,rating] of newItems) assert.equal(rows.filter(r=>r[0]===place&&r[1]===name&&r[2]===rating).length,baseline?0:1,name);
-        assert.equal(await root.locator('.ys-byline strong').textContent(),'灰皂沫.🛁');
+        if(!baseline){
+          assert.equal(await page.title(),'燕园美食红黑榜｜个人试吃手记');
+          assert.equal((await root.locator('.ys-top').textContent()).trim(),'个人试吃手记');
+          assert.equal((await root.locator('.ys-footer').textContent()).trim(),'个人试吃手记');
+          assert.ok(!(await root.textContent()).includes('饭点编辑部'));
+        }else{
+          assert.equal(await root.locator('.ys-byline strong').textContent(),'灰皂沫.🛁');
+        }
         assert.equal(await root.locator('.ys-special').filter({hasText:'炙烤熔岩酸奶芝士蛋糕'}).count(),baseline?0:1);
         assert.equal(await root.locator('.ys-special').filter({hasText:'黄焖排骨（辣）'}).count(),baseline?0:1);
         assert.equal(await root.locator('.ys-special').count(),baseline?4:6);

@@ -311,17 +311,10 @@ const css = `
 .ys :focus-visible{outline:2px solid var(--hot);outline-offset:4px}
 .ys [id]{scroll-margin-top:16px}
 .ys-shell{width:min(100% - 72px,1280px);margin:auto}
-.ys-top{display:flex;justify-content:space-between;align-items:center;min-height:66px;border-bottom:2px solid var(--ink);gap:14px}
-.ys-brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
-.ys-mark{display:grid;place-items:center;width:31px;height:31px;background:var(--hot);color:var(--onhot);font-family:var(--serif);font-size:19px;font-weight:900;letter-spacing:0}
+.ys-top{display:flex;align-items:center;min-height:64px;border-bottom:2px solid var(--ink);gap:12px}
 .ys-mono{font:700 11px/1.5 var(--mono);letter-spacing:.16em}
-.ys-topmeta{color:var(--muted)}
-.ys-topright{display:flex;align-items:center;gap:18px}
-.ys-author{display:flex;align-items:center;gap:8px;padding-left:15px;border-left:1px solid var(--line);white-space:nowrap}
-.ys-avatar{display:block;flex:none;width:42px;height:42px;object-fit:cover;object-position:58% 43%;border-radius:50%;border:1px solid var(--line)}
-.ys-byline{display:flex;flex-direction:column;line-height:1.25;font-size:12px}
-.ys-byline small{color:var(--muted);font-size:10px;margin-top:3px}
-@media(max-width:580px){.ys-topright .ys-topmeta{display:none}.ys-author{padding-left:0;border:0}.ys-avatar{width:35px;height:35px}}
+.ys-avatar{display:block;flex:none;width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid var(--line)}
+.ys-byline{font:700 18px/1.25 var(--serif);white-space:nowrap}
 .ys-hero{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);border-bottom:1px solid var(--line)}
 .ys-copy{padding:clamp(26px,4.4vw,64px) 22px clamp(28px,4.25vw,56px) 0;align-self:center}
 .ys-kicker{display:flex;align-items:center;gap:9px;color:var(--hot);font-weight:800;letter-spacing:.12em;margin-bottom:16px;font-size:12px}
@@ -403,7 +396,7 @@ const css = `
 .ys-empty button{color:var(--hot);text-decoration:underline}
 .ys-footer{border-top:2px solid var(--ink);padding:13px 0 26px;display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
 @media(max-width:860px){.ys-shell{width:calc(100% - 40px)}.ys-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ys-special{grid-template-columns:44px 1fr auto;gap:8px;padding:13px 10px!important}.ys-deck{font-size:13px}}
-@media(max-width:580px){.ys-shell{width:calc(100% - 28px)}.ys-top{min-height:53px}.ys-topmeta{font-size:9px;letter-spacing:.06em}.ys-hero{grid-template-columns:1fr}.ys-copy{padding:22px 0 24px}.ys-deck{margin-top:12px!important}.ys-kicker{margin-bottom:10px}.ys-cta{margin-top:13px;padding:8px 10px}.ys-figure{min-height:0}.ys-bowl{height:215px}.ys-strip button{padding:9px 5px;gap:4px;flex-wrap:wrap}.ys-strip span{font-size:11px}.ys-specials,.ys-grid{grid-template-columns:1fr}.ys-special{grid-template-columns:41px 1fr auto}.ys-feature{margin-top:23px}.ys-list{margin-top:31px}.ys-controls{grid-template-columns:1fr auto}.ys-search{grid-column:1/-1}.ys-heading .ys-mono{font-size:9px;letter-spacing:.09em}}
+@media(max-width:580px){.ys-shell{width:calc(100% - 28px)}.ys-top{min-height:53px}.ys-hero{grid-template-columns:1fr}.ys-copy{padding:22px 0 24px}.ys-deck{margin-top:12px!important}.ys-kicker{margin-bottom:10px}.ys-cta{margin-top:13px;padding:8px 10px}.ys-figure{min-height:0}.ys-bowl{height:215px}.ys-strip button{padding:9px 5px;gap:4px;flex-wrap:wrap}.ys-strip span{font-size:11px}.ys-specials,.ys-grid{grid-template-columns:1fr}.ys-special{grid-template-columns:41px 1fr auto}.ys-feature{margin-top:23px}.ys-list{margin-top:31px}.ys-controls{grid-template-columns:1fr auto}.ys-search{grid-column:1/-1}.ys-heading .ys-mono{font-size:9px;letter-spacing:.09em}}
 `;
 
 export default function YanyuanFoodGuide(){
@@ -445,9 +438,12 @@ export default function YanyuanFoodGuide(){
   }
   return <main className="ys" style={style}>
     <div className="ys-shell">
-      <header className="ys-top"><div className="ys-brand"><span className="ys-mark">食</span><span>燕园饭点编辑部</span></div><div className="ys-topright"><span className="ys-mono ys-topmeta">YANYUAN FOOD NOTES / NO. 01</span><div className="ys-author"><img className="ys-avatar" src={authorAvatar} alt="作者头像" width={42} height={42}/><span className="ys-byline"><strong>灰皂沫.🛁</strong><small>个人试吃手记</small></span></div></div></header>
+      <header className="ys-top">
+        <img className="ys-avatar" src={authorAvatar} alt="作者头像" width={42} height={42}/>
+        <strong className="ys-byline">个人试吃手记</strong>
+      </header>
       <section className="ys-hero" aria-labelledby="ys-title">
-        <div className="ys-copy"><div className="ys-kicker">个人试吃档案 · 第一期</div><h1 id="ys-title">燕园美食<br/><em>红黑榜</em></h1>
+        <div className="ys-copy"><div className="ys-kicker">第 01 期</div><h1 id="ys-title">燕园美食<br/><em>红黑榜</em></h1>
         <p className="ys-deck">从「我溺爱」到「拉完了」。<br/>哪些值得专门跑一趟，哪些再火也不回购？</p>
         <a href="#yanyuan-menu" className="ys-cta" onClick={(e:{preventDefault():void})=>{e.preventDefault();jump()}}>打开榜单 <Icon name="arrow"/></a></div>
         <figure className="ys-figure"><Bowl/></figure>
@@ -456,7 +452,7 @@ export default function YanyuanFoodGuide(){
         {tiers.map(t => <button key={t.id} aria-pressed={tier===t.id} onClick={()=>{setTab(t.id);jump()}}><b>{pad(dishes.filter(d=>t.test(d.score)).length)}</b><span>{t.id==="all"?"条试吃记录":t.name}</span></button>)}
       </nav>
       <section className="ys-feature" aria-labelledby="ys-feature">
-        <header className="ys-heading"><h2 id="ys-feature">五星精选</h2><span className="ys-mono">EDITOR’S PICKS / 5 OUT OF 5</span></header>
+        <header className="ys-heading"><h2 id="ys-feature">五星精选</h2><span className="ys-mono">5 OUT OF 5</span></header>
         <div className="ys-specials">{dishes.filter(d=>d.score===5).map((d,i)=><button className="ys-special" key={d.id} onClick={()=>showDish(d)}>
           <span className="ys-index" aria-hidden="true">{pad(i+1)}</span><span><span className="ys-where">{locationOf(d)}</span><strong>{d.name}</strong><small>{i===0?"豆角＋卤肉双拼，擂椒可以多加。":i===1?"土豆泥给得足，辣子鸡够香。":d.quote}</small></span><Icon name="arrow"/>
         </button>)}</div>
@@ -481,7 +477,7 @@ export default function YanyuanFoodGuide(){
           <div className="ys-cardtags">{d.tags.map(q=><span className={q==="已下架"||q==="仅观感"?"ys-unavailable":undefined} key={q}>{q}</span>)}</div>
         </article>)}</div> : <div className="ys-empty">{savedOnly&&!saved.length?"还没收藏。点一道菜右上角的书签，就能把它留在这里。":"这组筛选没有匹配，换个关键词或放宽条件。"} <button onClick={reset}>回到全榜</button></div>}
       </section>
-      <footer className="ys-footer"><span>燕园试吃手记 · 今天也要好好吃饭。</span><span className="ys-mono">END / 01</span></footer>
+      <footer className="ys-footer"><span>个人试吃手记</span></footer>
     </div>
     <style>{css}</style>
   </main>;

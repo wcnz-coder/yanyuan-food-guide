@@ -81,70 +81,44 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
 
 .ys .ys-shell { padding-top: 18px; }
 
-/* ========== 3. FLOATING KAWAII TOP BAR ========== */
+/* ========== 3. PERSONAL DIARY MASTHEAD ========== */
 .ys .ys-top {
-  min-height: 68px;
-  padding: 9px 18px;
+  min-height: 66px;
+  padding: 9px 18px 9px 12px;
+  gap: 14px;
   background: var(--cream-card);
   border: 2px solid var(--cocoa-line);
   border-radius: 999px;
-  box-shadow: 0 5px 0 #ebd4b7, 0 10px 22px rgba(74, 46, 37, .07);
+  box-shadow: 0 4px 0 #ebd4b7, 0 8px 20px rgba(74, 46, 37, .06);
 }
-.ys .ys-brand {
-  color: var(--cocoa);
-  font-family: var(--bubble-face);
-  font-weight: 400;
-  font-size: 18px;
-  letter-spacing: .03em;
-  gap: 10px;
-}
-.ys .ys-mark {
-  width: 36px;
-  height: 36px;
-  background: var(--berry);
-  color: #fffdf8;
-  font-family: var(--bubble-face);
-  font-size: 20px;
-  font-weight: 400;
+.ys .ys-avatar {
+  width: 42px;
+  height: 42px;
   border: 2px solid var(--cocoa-line);
-  border-radius: 44% 56% 48% 52% / 50% 44% 56% 50%;
-  box-shadow: 0 3px 0 var(--berry-lip);
-  transform: rotate(-6deg);
-  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+  box-shadow: 0 2px 0 #eebdb0;
 }
-.ys .ys-brand:hover .ys-mark { transform: rotate(7deg) scale(1.08); }
-.ys .ys-brand::after {
+.ys .ys-byline {
+  color: var(--cocoa);
+  font-family: var(--notes-face);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: .035em;
+}
+.ys .ys-top::before {
   content: "";
-  flex: none;
-  width: 30px;
-  height: 30px;
+  order: 1;
+  flex: 1;
+  border-top: 1px dashed #dfbd96;
+}
+.ys .ys-top::after {
+  content: "";
+  order: 2;
+  flex: 0 0 32px;
+  height: 32px;
   background: var(--sticker-rice) center / contain no-repeat;
   transform: rotate(-8deg);
   filter: var(--sticker-shadow);
 }
-.ys .ys-topmeta {
-  color: var(--honey-deep);
-  background: #fff4d6;
-  border: 1.5px dashed #dfb777;
-  padding: 4px 12px;
-  border-radius: 999px;
-  letter-spacing: .1em;
-}
-.ys .ys-author {
-  border: 1.5px solid #efd0ba;
-  background: #fff6ed;
-  padding: 3px 13px 3px 4px;
-  border-radius: 999px;
-  gap: 9px;
-}
-.ys .ys-avatar {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--cocoa-line);
-  box-shadow: 0 2px 0 #eebdb0;
-}
-.ys .ys-byline strong { color: var(--cocoa); font-size: 13px; }
-.ys .ys-byline small { color: var(--cocoa-soft); font-size: 11px; margin-top: 1px; }
 
 /* ========== 4. HERO SHOWCASE ========== */
 .ys .ys-hero {
@@ -976,40 +950,29 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
 .ys .ys-reading-tier[id=read-mid] > h3 { background: #fff5d6; color: var(--honey-deep); box-shadow: 0 4px 0 #ebd08c; }
 .ys .ys-reading-tier[id=read-black] > h3 { background: #f3eff9; color: var(--sesame); box-shadow: 0 4px 0 #cfc5dc; }
 
-/* ========== 11. COZY ILLUSTRATED FOOTER ========== */
+/* ========== 11. DIARY COLOPHON ========== */
 .ys .ys-footer {
-  position: relative;
   align-items: center;
-  min-height: 76px;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
   margin-bottom: 24px;
-  padding: 15px 18px 15px 66px;
-  border: 2px solid var(--cocoa-line);
-  border-radius: 24px;
-  background: #fff2d6;
-  box-shadow: 0 5px 0 #e5c694;
-}
-.ys .ys-footer::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 14px;
-  width: 44px;
-  height: 44px;
-  background: var(--sticker-bao) center / contain no-repeat;
-  filter: var(--sticker-shadow);
-}
-.ys .ys-footer > span:first-child {
-  font-family: var(--read-face);
-  font-size: 14.5px;
+  padding: 10px 14px;
+  border: 1.5px solid #e9cda6;
+  border-radius: 16px;
+  background: var(--honey-soft);
   color: var(--cocoa-soft);
+  font-family: var(--notes-face);
+  font-size: 15px;
+  letter-spacing: .08em;
 }
-.ys .ys-footer .ys-mono {
-  white-space: nowrap;
-  background: var(--cream-card);
-  color: var(--cocoa);
-  border: 1.5px solid #dfc39a;
-  padding: 4px 10px;
-  border-radius: 999px;
+.ys .ys-footer::before,
+.ys .ys-footer::after {
+  content: "";
+  flex: 0 1 36px;
+  border-top: 1px dashed #d9ae78;
 }
+.ys .ys-footer > span { white-space: nowrap; }
 
 /* ========== 12. RESPONSIVE BREAKPOINTS ========== */
 @media (max-width: 860px) {
@@ -1028,11 +991,10 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
     min-height: 54px;
     border-radius: 24px;
   }
-  .ys .ys-brand { font-size: 15px; gap: 7px; }
-  .ys .ys-brand::after { display: none; }
-  .ys .ys-mark { width: 31px; height: 31px; font-size: 17px; }
-  .ys .ys-author { padding: 2px 9px 2px 3px; gap: 7px; }
+  .ys .ys-top { gap: 9px; }
+  .ys .ys-byline { font-size: 18px; }
   .ys .ys-avatar { width: 34px; height: 34px; }
+  .ys .ys-top::after { flex-basis: 26px; height: 26px; }
   .ys .ys-hero { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
   .ys .ys-copy { padding: 26px 22px 28px; }
   .ys .ys-hero h1 {
@@ -1070,11 +1032,9 @@ html { scrollbar-color: #d7ad82 #fff5e3; scrollbar-width: thin; }
   .ys .ys-grid { gap: 13px; }
   .ys .ys-card { padding: 14px 15px 16px; }
   .ys .ys-pick { padding: 14px 66px 14px 15px; background-size: 44px auto; }
-  .ys .ys-footer { padding: 13px 14px 13px 58px; }
+  .ys .ys-footer { min-height: 46px; margin-bottom: 18px; }
 }
 @media (max-width: 350px) {
-  .ys .ys-brand { font-size: 13px; white-space: normal; }
-  .ys .ys-top { gap: 6px; }
   .ys .ys-card h3 { font-size: 21px; }
 }
 @media (forced-colors: active) {
