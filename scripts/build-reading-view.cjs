@@ -20,6 +20,7 @@ const chrome = process.env.CHROMIUM_PATH;
       const clone = document.querySelector('#root > main').cloneNode(true);
       clone.id = 'static-menu';
       const shell = clone.querySelector('.ys-shell');
+      shell.querySelectorAll('[data-live]').forEach(el=>el.remove());
       const list = shell.querySelector('.ys-list');
       const collection = [...list.querySelectorAll('.ys-card')];
       const tiers = [['red','红榜 · 四到五星'], ['mid','中间档 · 三星'], ['black','黑榜 · 一到二星']];
@@ -39,7 +40,6 @@ const chrome = process.env.CHROMIUM_PATH;
         button.replaceWith(link);
         collection[i].id = 'read-dish-'+(i+1);
       }
-      list.querySelector('h2').textContent = '试吃全榜';
       const note = document.createElement('p');
       note.className = 'ys-reading-note';
       note.textContent = '阅读版 · '+collection.length+' 条试吃记录 · 无需联网或运行脚本';
@@ -59,9 +59,6 @@ const chrome = process.env.CHROMIUM_PATH;
         }
         section.append(grid);list.append(section);
       }
-      const supplemental = document.createElement('style');
-      supplemental.textContent = '.ys-strip a{min-width:0;padding:11px 14px;display:flex;align-items:center;gap:10px;border-right:1px solid var(--line)}.ys-strip a:first-child{padding-left:0}.ys-strip a:last-child{border-right:0}.ys-strip a:hover{color:var(--hot)}.ys-reading-note{color:var(--muted);padding:12px 0;font-size:12px}.ys-reading-tier{margin-bottom:22px}.ys-reading-tier>h3{font-weight:800;margin:8px 0}.ys-reading-tier[id=read-red]>h3{color:var(--hot)}@media(max-width:580px){.ys-strip a{padding:9px 5px;gap:4px;flex-wrap:wrap}}';
-      clone.append(supplemental);
       return clone.outerHTML;
     });
   } finally { await browser.close(); }

@@ -60,6 +60,9 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         for(const [place,name,rating] of newItems) assert.equal(rows.filter(r=>r[0]===place&&r[1]===name&&r[2]===rating).length,baseline?0:1,name);
         if(!baseline){
           assert.equal(await page.title(),'燕园美食红黑榜｜个人试吃手记');
+          const brokenLinks=await root.locator('a[href^="#"]').evaluateAll(links=>
+            links.filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash));
+          assert.deepEqual(brokenLinks,[]);
           assert.equal((await root.locator('.ys-top').textContent()).trim(),'个人试吃手记');
           assert.equal((await root.locator('.ys-footer').textContent()).trim(),'个人试吃手记');
           assert.ok(!(await root.textContent()).includes('饭点编辑部'));
@@ -75,7 +78,7 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
             return {width,gutterDiff,headerFont:getComputedStyle(label).fontFamily,footerFont:getComputedStyle(footer).fontFamily};
           });
           assert.ok(signatureStyle.width<280 && signatureStyle.gutterDiff<2,JSON.stringify(signatureStyle));
-          assert.match(signatureStyle.headerFont,/^"Yanyuan Reading"/);
+          assert.equal(signatureStyle.headerFont.split(',')[0].replaceAll('"',''),'Yanyuan Reading');
           assert.equal(signatureStyle.headerFont,signatureStyle.footerFont);
         }else{
           assert.equal(await root.locator('.ys-byline strong').textContent(),'灰皂沫.🛁');
@@ -83,6 +86,53 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         assert.equal(await root.locator('.ys-special').filter({hasText:'炙烤熔岩酸奶芝士蛋糕'}).count(),baseline?0:1);
         assert.equal(await root.locator('.ys-special').filter({hasText:'黄焖排骨（辣）'}).count(),baseline?0:1);
         assert.equal(await root.locator('.ys-special').count(),baseline?4:6);
+        if(!baseline){
+          for(const [selector,file] of [['.ys-figure','hero.webp'],['.ys-plate i','foods.webp']]){
+            const img=await root.locator(selector).first().evaluate(async el=>{
+              const src=getComputedStyle(el).backgroundImage.slice(4,-1).replace(/^["']|["']$/g,'');
+              const pic=new Image(); pic.src=src; await pic.decode();
+              return [pic.naturalWidth,pic.naturalHeight,src.split(',')[1]];
+            });
+            assert.deepEqual(img.slice(0,2),[1536,1024]);
+            assert.ok(readFileSync(path.join(__dirname,'../assets',file)).equals(Buffer.from(img[2],'base64')));
+          }
+          if(javaScriptEnabled){
+            const carousel=root.locator('.ys-specials');
+            await root.getByRole('button',{name:'下一组精选'}).click();
+            await page.waitForFunction(()=>document.querySelector('.ys-specials').scrollLeft>100);
+            await root.getByRole('button',{name:'上一组精选'}).click();
+            await page.waitForFunction(()=>document.querySelector('.ys-specials').scrollLeft<3);
+            await root.getByRole('button',{name:'上一组精选'}).click();
+            await page.waitForFunction(()=>{
+              const r=document.querySelector('.ys-specials');
+              return r.scrollWidth-r.clientWidth-r.scrollLeft<3;
+            });
+            await root.getByRole('button',{name:'下一组精选'}).click();
+            await page.waitForFunction(()=>document.querySelector('.ys-specials').scrollLeft<3);
+            await carousel.locator('.ys-special').first().click();
+            assert.equal(await cards.first().locator('h3').textContent(),'擂椒饭');
+            await root.locator('.ys-reset').click();
+            await root.locator('.ys-lucky').click();
+            assert.equal(await root.locator('.ys-pick').count(),1);
+            assert.match(await root.locator('.ys-pick small').textContent(),/[45] 星/);
+            await root.locator('.ys-dismiss').click();
+            await root.locator('.ys-strip button').last().click();
+            assert.equal(await cards.count(),counts[2]);
+            assert.ok(await root.locator('.ys-random').isDisabled());
+            await root.locator('.ys-reset').click();
+            await cards.first().locator('.ys-book').click();
+            await root.locator('.ys-saved').click();
+            assert.equal(await cards.count(),1);
+            await cards.first().locator('.ys-book').click();
+            assert.equal(await cards.count(),0);
+            await root.locator('.ys-reset').click();
+            assert.equal(await cards.count(),total);
+          }else{
+            assert.equal(await root.locator('.ys-specials a').count(),6);
+            assert.equal(await root.locator('button').count(),0);
+          }
+          console.log('Cover and plate images verified; '+(javaScriptEnabled?'carousel, dish links, random, tier shortcuts and favorites OK.':'static navigation OK.'));
+        }
         const avatar=root.locator('img[alt="作者头像"]');
         assert.equal(await avatar.count(),updated?1:0);
         if(updated){

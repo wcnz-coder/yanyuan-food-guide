@@ -1,4 +1,4 @@
-import { useHostTheme, useState, useMemo, useCanvasState, type CSSProperties } from "cursor/canvas";
+import { useState, useMemo, useCanvasState } from "cursor/canvas";
 
 type Dish = readonly [place: string, window: string, name: string, score: number, quote: string, detail: string, tags: readonly string[]];
 const menu: readonly Dish[] = [
@@ -165,249 +165,68 @@ function termScore(term:string,entry:typeof searchIndex[number]){
   const placeMatch=looseMatch(term,place);
   return placeMatch?20+placeMatch*4:0;
 }
-function Icon({name}:{name:string}){
-  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-  {name === "save" ? <path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v14.2l-7-4.4-7 4.4V6a1.5 1.5 0 0 1 1.5-1.5Z"/> : name === "search" ? <><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.2 4.2"/></> : name === "random" ? <><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8.2 8.2h.01M12 12h.01M15.8 15.8h.01M15.8 8.2h.01M8.2 15.8h.01" strokeWidth="2.8"/></> : name === "close" ? <path d="m6.5 6.5 11 11m0-11-11 11"/> : <path d="M4.5 12h14m-5.5-5.5L18.5 12 13 17.5"/>}</svg>
+const glyphs={
+  save:<path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v16l-7-4.4L5 21V5a1.5 1.5 0 0 1 1.5-1.5Z"/>,
+  star:<path d="m12 2.8 3.1 6 6.6 1-4.8 4.7 1.1 6.6-6-3.1-6 3.1 1.1-6.6-4.8-4.7 6.6-1Z"/>,
+  book:<><path d="M12 6C9 3.7 5 3.7 2 4.5v14C5 17.7 9 17.7 12 20c3-2.3 7-2.3 10-1.5v-14C19 3.7 15 3.7 12 6Z"/><path d="M12 6v14"/></>,
+  search:<><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></>,
+  random:<g transform="rotate(-12 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.2 8.2h.01M12 12h.01M15.8 15.8h.01M15.8 8.2h.01M8.2 15.8h.01" strokeWidth="2.8"/></g>,
+  close:<path d="m6.5 6.5 11 11m0-11-11 11"/>,
+  arrow:<path d="M4 12h16m-6.5-6.5L20 12l-6.5 6.5"/>,
+  next:<path d="m9 5 7 7-7 7"/>,
+  prev:<path d="m15 5-7 7 7 7"/>,
+  down:<path d="m5 9 7 7 7-7"/>,
+  up:<path d="M12 20V4m-7 7 7-7 7 7"/>,
+  place:<><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></>,
+  paw:<g fill="currentColor" stroke="none"><ellipse cx="4" cy="10" rx="2.3" ry="3.2" transform="rotate(-22 4 10)"/><ellipse cx="9.2" cy="5.6" rx="2.35" ry="3.4"/><ellipse cx="15.4" cy="5.7" rx="2.35" ry="3.4"/><ellipse cx="20.5" cy="10.5" rx="2.3" ry="3.2" transform="rotate(22 20 10.5)"/><path d="M7 14Q12 6 17 14C22 19 18 23 14 21Q12 20 10 21C5 23 2 18.8 7 14Z"/></g>
+};
+function Icon({name}:{name:keyof typeof glyphs}){
+  return <svg className={'ys-icon ic-'+name} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyphs[name]}</svg>;
 }
 function Score({score}:{score:number}) {
   return <span className="ys-score" aria-label={score+" 星"}>{[1,2,3,4,5].map(n => <svg key={n} className={"ys-star "+(n<=score?"is-on":"is-off")} viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.6c.7 0 1.3.4 1.6 1l2 4.1c.2.4.6.7 1 .8l4.5.7c1.4.2 2 2 .9 3l-3.2 3.2c-.3.3-.5.8-.4 1.2l.8 4.5c.2 1.4-1.3 2.5-2.5 1.8l-4-2.1a1.8 1.8 0 0 0-1.6 0l-4 2.1c-1.3.7-2.8-.4-2.5-1.8l.8-4.5c.1-.4-.1-.9-.4-1.2L1.9 12.2c-1-1-.5-2.8 1-3l4.5-.7c.4-.1.8-.4 1-.8l2-4.1c.3-.6.9-1 1.6-1Z"/></svg>)}</span>;
 }
-function Bowl(){
-  return <svg className="ys-bowl" viewBox="0 0 560 400" aria-hidden="true">
-    <defs>
-      <radialGradient id="ys-glow" cx="50%" cy="48%" r="50%">
-        <stop offset="0%" stopColor="#fffdf6"/>
-        <stop offset="82%" stopColor="#fff8e3"/>
-        <stop offset="100%" stopColor="#fff3d2" stopOpacity="0"/>
-      </radialGradient>
-      <linearGradient id="ys-bowl-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#f06e5c"/>
-        <stop offset="55%" stopColor="#de5243"/>
-        <stop offset="100%" stopColor="#c43d30"/>
-      </linearGradient>
-      <linearGradient id="ys-broth-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#ffe79e"/>
-        <stop offset="100%" stopColor="#ffd170"/>
-      </linearGradient>
-    </defs>
-    <circle cx="286" cy="198" r="168" fill="url(#ys-glow)"/>
-    <circle cx="286" cy="198" r="144" fill="#fffdf6" stroke="#f0cf92" strokeWidth="2.5" strokeDasharray="7 8"/>
-    <g className="ys-float-a" transform="translate(80 78) rotate(-10)">
-      <path d="M0-25c2.2 0 4.2 1.3 5.2 3.3l5.3 10.6 11.7 1.7c4.5.7 6.3 6.2 3 9.3l-8.5 8.2 2 11.7c.8 4.4-3.9 7.8-7.9 5.7L0 20l-10.8 5.6c-4 2.1-8.7-1.3-7.9-5.7l2-11.7-8.5-8.2c-3.3-3.1-1.5-8.6 3-9.3l11.7-1.7 5.3-10.6C-4.2-23.7-2.2-25 0-25Z" fill="#ffe177" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <circle cx="-6" cy="-1" r="2.2" fill="#4a2e25"/>
-      <circle cx="6" cy="-1" r="2.2" fill="#4a2e25"/>
-      <path d="M-2.8 4.5q2.8 3 5.6 0" fill="none" stroke="#4a2e25" strokeWidth="2.4" strokeLinecap="round"/>
-      <ellipse cx="-11.5" cy="4" rx="3.2" ry="1.8" fill="#ff98a4"/>
-      <ellipse cx="11.5" cy="4" rx="3.2" ry="1.8" fill="#ff98a4"/>
-    </g>
-    <g className="ys-sparkle" fill="#ff97a6" stroke="#4a2e25" strokeWidth="2.4" strokeLinejoin="round">
-      <path d="M386 78c-6-4-13-10-13-17 0-7 7.5-9.5 13-4 5.5-5.5 13-3 13 4 0 7-7 13-13 17Z"/>
-    </g>
-    <g fill="#f9be52" stroke="#4a2e25" strokeWidth="2" strokeLinejoin="round">
-      <path d="M148 118l4-10 4 10 10 4-10 4-4 10-4-10-10-4Z"/>
-      <path d="M440 190l3-7 3 7 7 3-7 3-3 7-3-7-7-3Z"/>
-    </g>
-    <g className="ys-steam" fill="none" stroke="#fffdf7" strokeWidth="10" strokeLinecap="round" opacity=".88">
-      <path d="M225 112c-12-16 14-24 2-42"/>
-      <path d="M276 98c-14-18 16-26 4-46"/>
-      <path d="M324 114c-11-15 13-22 3-39"/>
-    </g>
-    <g className="ys-steam" fill="none" stroke="#d9a16c" strokeWidth="3.2" strokeLinecap="round">
-      <path d="M225 112c-12-16 14-24 2-42"/>
-      <path d="M276 98c-14-18 16-26 4-46"/>
-      <path d="M324 114c-11-15 13-22 3-39"/>
-    </g>
-    <ellipse cx="286" cy="322" rx="126" ry="20" fill="#edd0a8" opacity=".75"/>
-    <g stroke="#4a2e25" strokeWidth="3.4" strokeLinejoin="round">
-      <path d="M160 176l-18-52c-2-5 1-10 7-11l39-8c5-1 10 2 12 7l17 53Z" fill="#466b4c"/>
-      <path d="M196 164l-11-54c-1-5 3-10 8-11l38-5c5-1 10 3 11 8l11 54Z" fill="#37573d"/>
-      <path d="M161 131l25-5m-21 15l24-5m11-24l24-3m-21 15l23-3" stroke="#638e68" strokeWidth="2.4" strokeLinecap="round"/>
-    </g>
-    <g stroke="#4a2e25" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M306 168L498 52c5-3 11 2 9 7l-6 9L316 177Z" fill="#e6a667"/>
-      <path d="M318 182L512 84c5-3 10 3 8 8l-6 8L326 191Z" fill="#d99252"/>
-    </g>
-    <ellipse cx="286" cy="196" rx="146" ry="50" fill="#fff4d8" stroke="#4a2e25" strokeWidth="3.8"/>
-    <ellipse cx="286" cy="198" rx="132" ry="39" fill="url(#ys-broth-grad)" stroke="#4a2e25" strokeWidth="3"/>
-    <g transform="translate(216 184) rotate(-14)">
-      <ellipse cx="0" cy="0" rx="34" ry="24" fill="#fffdf8" stroke="#4a2e25" strokeWidth="3.2"/>
-      <ellipse cx="4" cy="2" rx="18" ry="13" fill="#ff9445" stroke="#4a2e25" strokeWidth="2.8"/>
-      <ellipse cx="-2" cy="-2" rx="5" ry="3" fill="#ffd29d" transform="rotate(-18 -2 -2)"/>
-    </g>
-    <g transform="translate(362 182) rotate(12)">
-      <path d="M0-25c5 0 7 4 11 5s8-1 11 3 1 8 3 12 6 6 5 11-5 6-6 10 2 8-2 11-8 0-12 2-6 5-10 5-7-4-11-5-8 1-11-3-1-8-3-12-6-6-5-11 5-6 6-10-2-8 2-11 8 0 12-2 6-5 10-5Z" fill="#fffdf8" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <path d="M-2-2c2-4 8-3 8 2 0 6-7 10-13 8-8-2-10-12-5-18 6-7 18-6 22 3" fill="none" stroke="#f27a92" strokeWidth="3.4" strokeLinecap="round"/>
-    </g>
-    <g fill="none" stroke="#4a2e25" strokeWidth="8.5" strokeLinecap="round">
-      <path d="M278 194c-10-26 10-38 28-44"/>
-      <path d="M294 198c-6-26 12-40 28-44"/>
-      <path d="M310 202c-2-24 14-36 28-40"/>
-      <path d="M236 210c14-10 34 6 50-4s30 6 46-4"/>
-    </g>
-    <g fill="none" stroke="#ffd25e" strokeWidth="4.2" strokeLinecap="round">
-      <path d="M278 194c-10-26 10-38 28-44"/>
-      <path d="M294 198c-6-26 12-40 28-44"/>
-      <path d="M310 202c-2-24 14-36 28-40"/>
-      <path d="M236 210c14-10 34 6 50-4s30 6 46-4"/>
-    </g>
-    <g fill="#73b86d" stroke="#4a2e25" strokeWidth="2.4">
-      <ellipse cx="264" cy="176" rx="8" ry="5" transform="rotate(-12 264 176)"/>
-      <ellipse cx="326" cy="212" rx="8" ry="5" transform="rotate(15 326 212)"/>
-      <ellipse cx="242" cy="216" rx="7" ry="4.5" transform="rotate(-8 242 216)"/>
-    </g>
-    <path d="M228 298h116l-8 24c-2 6-8 9-14 9h-72c-6 0-12-3-14-9Z" fill="#fff4d8" stroke="#4a2e25" strokeWidth="3.8" strokeLinejoin="round"/>
-    <path d="M140 198c6 78 65 114 146 114s140-36 146-114c-30 27-86 38-146 38s-116-11-146-38Z" fill="url(#ys-bowl-grad)" stroke="#4a2e25" strokeWidth="3.8" strokeLinejoin="round"/>
-    <path d="M146 214c34 24 84 34 140 34s106-10 140-34l-3 18c-32 22-82 32-137 32s-105-10-137-32Z" fill="#fff5da" stroke="#4a2e25" strokeWidth="3" strokeLinejoin="round"/>
-    <path d="M168 252c9 17 24 30 43 38" fill="none" stroke="#ff9c8e" strokeWidth="5.5" strokeLinecap="round" opacity=".68"/>
-    <g>
-      <ellipse cx="255" cy="272" rx="6.2" ry="7.2" fill="#4a2e25"/>
-      <circle cx="253" cy="269.5" r="2.2" fill="#fffdf8"/>
-      <ellipse cx="317" cy="272" rx="6.2" ry="7.2" fill="#4a2e25"/>
-      <circle cx="315" cy="269.5" r="2.2" fill="#fffdf8"/>
-      <ellipse cx="238" cy="281" rx="9.5" ry="5.5" fill="#ffa0ad" opacity=".88"/>
-      <ellipse cx="334" cy="281" rx="9.5" ry="5.5" fill="#ffa0ad" opacity=".88"/>
-      <path d="M275 278c3 7 11 7 11 0 0 7 8 7 11 0" fill="none" stroke="#4a2e25" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/>
-    </g>
-    <g className="ys-float-a" transform="translate(78 272) rotate(-7)">
-      <path d="M-24-12h42v48h-42Z" fill="#bfe0ff" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <path d="M-24-12l10-18h24l8 18Z" fill="#fff7e2" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <path d="M-14-38h24v8h-24Z" fill="#fff7e2" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <path d="M10-30l8 18v48h10v-48l-10-18Z" fill="#e5f2ff" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <circle cx="-11" cy="10" r="2.4" fill="#4a2e25"/>
-      <circle cx="5" cy="10" r="2.4" fill="#4a2e25"/>
-      <path d="M-6 17q3 3.5 6 0" fill="none" stroke="#4a2e25" strokeWidth="2.4" strokeLinecap="round"/>
-      <ellipse cx="-16" cy="16" rx="3.4" ry="2" fill="#ff98a4"/>
-      <ellipse cx="10" cy="16" rx="3.4" ry="2" fill="#ff98a4"/>
-    </g>
-    <g className="ys-float-b" transform="translate(474 282) rotate(7)">
-      <path d="M-36 18h72c-4 10-18 14-36 14s-32-4-36-14Z" fill="#ffd2dc" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <path d="M-18-24h36l13 42h-62Z" fill="#ffe188" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <path d="M-18-24c0-5 36-5 36 0l4 13c-6 2-9-5-13-2-5 6-8-2-13 1-5 4-9 0-14 2Z" fill="#d98a4e" stroke="#4a2e25" strokeWidth="3.2" strokeLinejoin="round"/>
-      <path d="M0-28l4-10" stroke="#4a2e25" strokeWidth="2.8" strokeLinecap="round"/>
-      <circle cx="7" cy="-39" r="6" fill="#ec5b67" stroke="#4a2e25" strokeWidth="2.8"/>
-      <circle cx="5" cy="-41" r="1.8" fill="#fffdf8"/>
-      <circle cx="-9" cy="1" r="2.5" fill="#4a2e25"/>
-      <circle cx="9" cy="1" r="2.5" fill="#4a2e25"/>
-      <path d="M-4 7.5q4 3.5 8 0" fill="none" stroke="#4a2e25" strokeWidth="2.4" strokeLinecap="round"/>
-      <ellipse cx="-15" cy="7" rx="3.6" ry="2" fill="#ff98a4"/>
-      <ellipse cx="15" cy="7" rx="3.6" ry="2" fill="#ff98a4"/>
-    </g>
-    <g transform="translate(286 364)">
-      <rect x="-126" y="-15" width="252" height="30" rx="15" fill="#fffdf8" stroke="#4a2e25" strokeWidth="2.5"/>
-      <circle cx="-108" cy="0" r="4" fill="#ec6252"/>
-      <circle cx="108" cy="0" r="4" fill="#73b86d"/>
-      <text x="0" y="4.5" textAnchor="middle" fill="#4a2e25" fontSize="11.5" fontWeight="800" letterSpacing="1.1" fontFamily='"PingFang SC","Microsoft YaHei",sans-serif'>YANYUAN BENTO · 干饭时间</text>
-    </g>
-  </svg>;
+const ratingLabel:Record<string,string> = {red:"4–5 星", mid:"3 星", black:"1–2 星"};
+const fiveStarDishes = dishes.filter(d=>d.score===5);
+const recommended = dishes.filter(d=>d.score>=4&&!d.unavailable);
+
+function turnPage(direction:number){
+  const row=document.getElementById("ys-highlights");
+  if(!row || row.children.length<2) return;
+  const stride=row.children[1].getBoundingClientRect().left-row.children[0].getBoundingClientRect().left;
+  const end=row.scrollWidth-row.clientWidth;
+  const step=Math.max(1,Math.floor((row.clientWidth+parseFloat(getComputedStyle(row).columnGap))/stride));
+  const next=direction>0 && row.scrollLeft>=end-2 ? 0 :
+    direction<0 && row.scrollLeft<=2 ? end :
+    row.scrollLeft+direction*stride*step;
+  row.scrollTo({left:next});
 }
-const css = `
-.ys{background:var(--paper);color:var(--ink);min-height:100vh;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;--serif:"STSong","SimSun","Songti SC","Noto Serif CJK SC",serif;--mono:Consolas,"SFMono-Regular",monospace;font-size:14px;line-height:1.55;box-sizing:border-box}
-.ys *,.ys *::before,.ys *::after{box-sizing:border-box}
-.ys h1,.ys h2,.ys h3,.ys p,.ys figure{margin:0}
-.ys button,.ys input,.ys select{font:inherit;color:inherit}
-.ys button,.ys a,.ys select{cursor:pointer}
-.ys button{border:0;background:none}
-.ys a{color:inherit;text-decoration:none}
-.ys :focus-visible{outline:2px solid var(--hot);outline-offset:4px}
-.ys [id]{scroll-margin-top:16px}
-.ys-shell{width:min(100% - 72px,1280px);margin:auto}
-.ys-top{display:flex;align-items:center;min-height:64px;border-bottom:2px solid var(--ink);gap:12px}
-.ys-mono{font:700 11px/1.5 var(--mono);letter-spacing:.16em}
-.ys-avatar{display:block;flex:none;width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid var(--line)}
-.ys-byline{font:700 18px/1.25 var(--serif);white-space:nowrap}
-.ys-hero{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);border-bottom:1px solid var(--line)}
-.ys-copy{padding:clamp(26px,4.4vw,64px) 22px clamp(28px,4.25vw,56px) 0;align-self:center}
-.ys-kicker{display:flex;align-items:center;gap:9px;color:var(--hot);font-weight:800;letter-spacing:.12em;margin-bottom:16px;font-size:12px}
-.ys-kicker:before{content:"";width:23px;height:2px;background:currentColor}
-.ys h1{font:900 var(--hero-size)/1.04 var(--serif);letter-spacing:-.065em}
-.ys h1 em{color:var(--hot);font-style:normal}
-.ys-deck{max-width:30em;margin-top:22px!important;color:var(--muted);font-size:14px;line-height:1.8}
-.ys-cta{display:inline-flex;align-items:center;gap:14px;margin-top:23px;padding:10px 14px;background:var(--ink);color:var(--paper)!important;font-weight:700}
-.ys-cta:hover{background:var(--hot);color:var(--onhot)!important}
-.ys-figure{background:var(--board);color:var(--onboard);position:relative;display:grid;place-items:center;overflow:hidden;min-width:0;min-height:225px}
-.ys-figure:before{content:"";position:absolute;inset:12px;border:1px solid currentColor;opacity:.48;pointer-events:none}
-.ys-figure:after{content:"";position:absolute;inset:16px;border:1px solid currentColor;opacity:.18;pointer-events:none}
-.ys-bowl{display:block;width:100%;max-height:430px}
-.ys-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ink)}
-.ys-strip button{min-width:0;padding:11px 14px;text-align:left;display:flex;align-items:center;gap:10px;border-right:1px solid var(--line)}
-.ys-strip button:first-child{padding-left:0}
-.ys-strip button:last-child{border-right:0}
-.ys-strip button:hover,.ys-strip button[aria-pressed=true]{color:var(--hot)}
-.ys-strip button[aria-pressed=true]{border-bottom:2px solid currentColor}
-.ys-strip b{font:700 clamp(19px,2.5vw,31px)/1 var(--mono);letter-spacing:-.09em}
-.ys-strip span{font-size:12px;white-space:nowrap}
-.ys-feature{margin-top:31px}
-.ys-heading{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-bottom:1px solid var(--ink);padding-bottom:10px}
-.ys-heading h2{font:900 var(--section-size)/1.25 var(--serif);letter-spacing:-.04em}
-.ys-heading .ys-mono{color:var(--muted);text-align:right}
-.ys-specials{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
-.ys-special{display:grid;grid-template-columns:65px 1fr auto;align-items:center;gap:14px;padding:18px 17px!important;text-align:left;background:var(--surface)!important;min-width:0}
-.ys-special:hover{background:var(--tint)!important}
-.ys-index{font:400 clamp(32px,4.4vw,58px)/1 var(--serif);letter-spacing:-.11em;color:var(--hot)}
-.ys-special strong{display:block;font:900 var(--feature-size)/1.25 var(--serif);margin:4px 0}
-.ys-special small{display:block;color:var(--muted);font-size:12px}
-.ys-special .ys-where{font-size:11px;font-weight:800;color:var(--hot);letter-spacing:.09em}
-.ys-list{margin-top:45px;padding-bottom:44px}
-.ys-controls{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(120px,.85fr) auto;gap:8px;margin-top:15px}
-.ys-search{display:flex;align-items:center;gap:8px}
-.ys-search,.ys-select,.ys-fav{background:var(--surface)!important;border:1px solid var(--line)!important;min-height:43px;padding:0 10px}
-.ys-search:focus-within{border-color:var(--hot)!important}
-.ys-search input{border:0;background:none;min-width:0;width:100%;outline:none!important}
-.ys-search input::placeholder{color:var(--muted)}
-.ys-select{width:100%}
-.ys-fav{display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}
-.ys-fav[aria-pressed=true]{color:var(--hot);border-color:var(--hot)!important}
-.ys-fav[aria-pressed=true] svg,.ys-book[aria-pressed=true] svg{fill:currentColor}
-.ys-tabs,.ys-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.ys-tabs{margin-top:12px}
-.ys-tabs button,.ys-tags button{border:1px solid var(--line);padding:5px 10px;font-size:12px}
-.ys-tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.ys-tags{margin-top:8px}
-.ys-tags span{font-size:11px;color:var(--muted);margin-right:3px}
-.ys-tags button[aria-pressed=true]{background:var(--tint);color:var(--hot);border-color:var(--hot)}
-.ys-tabs button:hover,.ys-tags button:hover{border-color:var(--hot)}
-.ys-result{margin-top:16px;padding:12px 0;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.ys-count{color:var(--muted);font-size:12px}
-.ys-count b{color:var(--ink);font-size:15px}
-.ys-actions{display:flex;align-items:center;gap:10px}
-.ys-reset{color:var(--muted)!important;font-size:12px!important;text-decoration:underline;text-underline-offset:3px}
-.ys-random{background:var(--hot)!important;color:var(--onhot)!important;display:flex;align-items:center;gap:6px;padding:7px 10px!important;font-size:12px!important;font-weight:800!important}
-.ys-random:disabled{opacity:.48;cursor:not-allowed}
-.ys-random svg{width:15px;height:15px}
-.ys-pick{padding:13px 15px;margin:0 0 12px;background:var(--tint);border-left:3px solid var(--hot);display:flex;gap:10px;align-items:center;justify-content:space-between}
-.ys-pick strong{display:block;font-size:16px}.ys-pick small{color:var(--muted)}
-.ys-pick button,.ys-book{display:grid;place-items:center;width:35px;height:35px;flex:0 0 auto}
-.ys-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.ys-card{background:var(--surface);padding:14px;min-width:0;display:flex;flex-direction:column}
-.ys-cardtop{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:30px}
-.ys-local{font-size:11px;font-weight:750;color:var(--muted)}
-.ys-card h3{font:900 var(--card-size)/1.3 var(--serif);margin:4px 0 3px;overflow-wrap:anywhere}
-.ys-card .ys-score{align-self:flex-start;display:block;color:var(--hot);font-size:15px;letter-spacing:.09em;margin-bottom:8px}
-.ys-card[data-tier=black] .ys-score{color:var(--ink)}
-.ys-off{color:var(--line)}
-.ys-book{color:var(--muted)!important;margin:-5px -4px -3px 0}
-.ys-book:hover,.ys-book[aria-pressed=true]{color:var(--hot)!important}
-.ys-quote{font-size:13px;font-weight:800}
-.ys-detail{font-size:12px;color:var(--muted);line-height:1.65;margin:5px 0 12px!important}
-.ys-cardtags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
-.ys-cardtags span{background:var(--tint);color:var(--ink);font-size:10px;padding:2px 6px}
-.ys-cardtags .ys-unavailable{color:var(--hot);font-weight:800;border:1px solid var(--hot);padding:1px 5px}
-.ys-empty{border:1px dashed var(--line);padding:19px;color:var(--muted)}
-.ys-empty button{color:var(--hot);text-decoration:underline}
-.ys-footer{border-top:2px solid var(--ink);padding:13px 0 26px;display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
-@media(max-width:860px){.ys-shell{width:calc(100% - 40px)}.ys-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ys-special{grid-template-columns:44px 1fr auto;gap:8px;padding:13px 10px!important}.ys-deck{font-size:13px}}
-@media(max-width:580px){.ys-shell{width:calc(100% - 28px)}.ys-top{min-height:53px}.ys-hero{grid-template-columns:1fr}.ys-copy{padding:22px 0 24px}.ys-deck{margin-top:12px!important}.ys-kicker{margin-bottom:10px}.ys-cta{margin-top:13px;padding:8px 10px}.ys-figure{min-height:0}.ys-bowl{height:215px}.ys-strip button{padding:9px 5px;gap:4px;flex-wrap:wrap}.ys-strip span{font-size:11px}.ys-specials,.ys-grid{grid-template-columns:1fr}.ys-special{grid-template-columns:41px 1fr auto}.ys-feature{margin-top:23px}.ys-list{margin-top:31px}.ys-controls{grid-template-columns:1fr auto}.ys-search{grid-column:1/-1}.ys-heading .ys-mono{font-size:9px;letter-spacing:.09em}}
-`;
+
+function Specials({showDish}:{showDish:(d:typeof dishes[number])=>void}){
+  return <section className="ys-feature" id="ys-feature" aria-labelledby="ys-best-title">
+    <header className="ys-heading">
+      <h2 id="ys-best-title"><i aria-hidden="true"/>五星精选</h2>
+      <div className="ys-turns" data-live="">
+        <button type="button" aria-label="上一组精选" aria-controls="ys-highlights" onClick={()=>turnPage(-1)}><Icon name="prev"/></button>
+        <button type="button" aria-label="下一组精选" aria-controls="ys-highlights" onClick={()=>turnPage(1)}><Icon name="next"/></button>
+      </div>
+    </header>
+    <div className="ys-specials" id="ys-highlights">{fiveStarDishes.map((d,i)=>
+      <button className="ys-special" key={d.id} onClick={()=>showDish(d)}>
+        <span className="ys-plate" aria-hidden="true"><i/></span>
+        <span className="ys-recipe">
+          <span className="ys-where"><Icon name="place"/>{locationOf(d)}</span>
+          <strong>{d.name}</strong>
+          <Score score={d.score}/>
+          <small>{i===0?"豆角＋卤肉双拼，擂椒可以多加。":i===1?"土豆泥给得足，辣子鸡够香。":d.quote}</small>
+        </span>
+        <Icon name="arrow"/>
+      </button>)}
+    </div>
+  </section>;
+}
 
 export default function YanyuanFoodGuide(){
-  const theme = useHostTheme();
-  const style = {
-    "--paper": theme.bg.editor, "--surface":theme.bg.elevated, "--ink":theme.text.primary,
-    "--muted":theme.text.secondary, "--line":theme.stroke.primary, "--tint":theme.fill.secondary,
-    "--hot":theme.accent.primary, "--onhot":theme.text.onAccent,
-    "--board":theme.accent.control, "--onboard":theme.text.onAccent,
-    "--hero-size":"24px","--section-size":"23px","--feature-size":"19px","--card-size":"19px",
-  } as CSSProperties;
   const [tier,setTier] = useState("all");
   const [place,setPlace] = useState("");
   const [query,setQuery] = useState("");
@@ -430,55 +249,103 @@ export default function YanyuanFoodGuide(){
   const isFiltered = tier!=="all" || !!place || !!query || !!tag || savedOnly;
   function setTab(id:string){setTier(id);setPickId(null)}
   function reset(){setTab("all");setPlace("");setQuery("");setTag("");setSavedOnly(false)}
-  function jump(){document.getElementById("yanyuan-menu")?.scrollIntoView({behavior:"smooth",block:"start"})}
-  function showDish(d:typeof dishes[number]){reset();setPlace(d.place);setQuery(d.name);jump()}
-  function roll(){
-    const pool = picks.length>1 ? picks.filter(d=>d.id!==pickId) : picks;
-    if(pool.length) setPickId(pool[Math.floor(Math.random()*pool.length)].id);
+  function jump(){
+    document.getElementById("yanyuan-menu")?.scrollIntoView({block:"start"});
   }
-  return <main className="ys" style={style}>
-    <div className="ys-shell">
-      <header className="ys-top">
-        <img className="ys-avatar" src={authorAvatar} alt="作者头像" width={42} height={42}/>
-        <strong className="ys-byline">个人试吃手记</strong>
+  function showDish(d:typeof dishes[number]){
+    reset(); setPlace(d.place); setQuery(d.name); jump();
+  }
+  function roll(pool=picks){
+    const options=pool.length>1 ? pool.filter(d=>d.id!==pickId) : pool;
+    if(options.length) setPickId(options[Math.floor(Math.random()*options.length)].id);
+  }
+  function openTier(id:string){
+    reset(); setTab(id); jump();
+  }
+  return <main className="ys">
+    <div className="ys-shell" id="guide-top">
+      <header className="ys-mast">
+        <nav className="ys-mainlinks" aria-label="手记导航">
+          <a href="#ys-feature"><Icon name="star"/>五星精选</a>
+          <a href="#yanyuan-menu"><Icon name="book"/>试吃全榜</a>
+        </nav>
+        <div className="ys-top">
+          <img className="ys-avatar" src={authorAvatar} alt="作者头像" width={42} height={42}/>
+          <strong className="ys-byline">个人试吃手记</strong>
+          <Icon name="paw"/>
+        </div>
+        <div className="ys-shortcuts" data-live="">
+          <button className="ys-find" aria-label="去搜索" onClick={()=>{
+            document.getElementById('dish-search')?.focus({preventScroll:true});jump();
+          }}><Icon name="search"/></button>
+          <button className="ys-saved" aria-label={"我的收藏 "+saved.length} onClick={()=>{reset();setSavedOnly(true);jump()}}>
+            <Icon name="save"/><span>我的收藏</span>{saved.length>0&&<b>{saved.length}</b>}
+          </button>
+        </div>
       </header>
       <section className="ys-hero" aria-labelledby="ys-title">
-        <div className="ys-copy"><div className="ys-kicker">第 01 期</div><h1 id="ys-title">燕园美食<br/><em>红黑榜</em></h1>
-        <p className="ys-deck">从「我溺爱」到「拉完了」。<br/>哪些值得专门跑一趟，哪些再火也不回购？</p>
-        <a href="#yanyuan-menu" className="ys-cta" onClick={(e:{preventDefault():void})=>{e.preventDefault();jump()}}>打开榜单 <Icon name="arrow"/></a></div>
-        <figure className="ys-figure"><Bowl/></figure>
+        <div className="ys-copy">
+          <h1 id="ys-title"><span>燕园美食</span><em>红黑榜</em></h1>
+          <p className="ys-deck"><span>从「我溺爱」到「拉完了」。</span>哪些值得专门跑一趟，哪些再火也不回购？</p>
+          <div className="ys-hero-actions">
+            <a href="#yanyuan-menu" className="ys-cta">打开榜单 <Icon name="arrow"/></a>
+            <button className="ys-lucky" data-live="" onClick={()=>{reset();roll(recommended);jump()}}><Icon name="random"/>随机吃什么</button>
+          </div>
+        </div>
+        <div className="ys-figure" role="img" aria-label="戴圣诞帽的黑猫捧着一大碗面，身后是燕园的湖和塔"/>
       </section>
       <nav className="ys-strip" aria-label="榜单速览">
-        {tiers.map(t => <button key={t.id} aria-pressed={tier===t.id} onClick={()=>{setTab(t.id);jump()}}><b>{pad(dishes.filter(d=>t.test(d.score)).length)}</b><span>{t.id==="all"?"条试吃记录":t.name}</span></button>)}
+        {tiers.map(t => <button key={t.id} onClick={()=>openTier(t.id)}>
+          <i aria-hidden="true"/><span>{t.id==="all"?"全部记录":t.name}</span>
+          <b>{pad(dishes.filter(d=>t.test(d.score)).length)}</b>
+        </button>)}
       </nav>
-      <section className="ys-feature" aria-labelledby="ys-feature">
-        <header className="ys-heading"><h2 id="ys-feature">五星精选</h2><span className="ys-mono">5 OUT OF 5</span></header>
-        <div className="ys-specials">{dishes.filter(d=>d.score===5).map((d,i)=><button className="ys-special" key={d.id} onClick={()=>showDish(d)}>
-          <span className="ys-index" aria-hidden="true">{pad(i+1)}</span><span><span className="ys-where">{locationOf(d)}</span><strong>{d.name}</strong><small>{i===0?"豆角＋卤肉双拼，擂椒可以多加。":i===1?"土豆泥给得足，辣子鸡够香。":d.quote}</small></span><Icon name="arrow"/>
-        </button>)}</div>
-      </section>
+      <Specials showDish={showDish}/>
       <section className="ys-list" id="yanyuan-menu" aria-labelledby="ys-list">
-        <header className="ys-heading"><h2 id="ys-list">查榜 · 今天吃什么</h2><span className="ys-mono">THE TASTING INDEX</span></header>
-        <div className="ys-controls">
-          <label className="ys-search"><Icon name="search"/><input type="search" aria-label="搜索菜名或口味" placeholder="搜菜名、食堂、口味（支持错字、漏字）" value={query} onChange={(e:{target:{value:string}})=>{setQuery(e.target.value);setPickId(null)}}/></label>
-          <select className="ys-select" aria-label="用餐地点" value={place} onChange={(e:{target:{value:string}})=>{setPlace(e.target.value);setPickId(null)}}><option value="">全部地点</option>{places.map(p=><option key={p}>{p}</option>)}</select>
-          <button className="ys-fav" aria-pressed={savedOnly} onClick={()=>{setSavedOnly(!savedOnly);setPickId(null)}}><Icon name="save"/>收藏 {saved.length}</button>
+        <header className="ys-heading">
+          <h2 id="ys-list"><i aria-hidden="true"/>试吃全榜</h2>
+          <button className="ys-random" data-live="" onClick={()=>roll()} disabled={!picks.length}
+            title="从当前结果的四、五星菜里抽，已下架的不参与"><Icon name="random"/>红榜随机点</button>
+        </header>
+        {pick&&<div className="ys-pick" key={pick.id} role="status">
+          <div>
+            <small>今天吃这个！ · {locationOf(pick)} · {pick.score} 星</small>
+            <strong>{pick.name}</strong><p>{pick.quote}</p>
+          </div>
+          <button className="ys-open" onClick={()=>showDish(pick)}>看点评 <Icon name="arrow"/></button>
+          <button className="ys-dismiss" aria-label="关闭随机推荐" onClick={()=>setPickId(null)}><Icon name="close"/></button>
+        </div>}
+        <div className="ys-filters">
+          <div className="ys-controls">
+            <label className="ys-search"><Icon name="search"/><input id="dish-search" type="search" aria-label="搜索菜名或口味" placeholder="搜菜名、食堂或口味" value={query} onChange={e=>{setQuery(e.target.value);setPickId(null)}}/></label>
+            <label className="ys-location"><Icon name="place"/><select className="ys-select" aria-label="用餐地点" value={place} onChange={e=>{setPlace(e.target.value);setPickId(null)}}>
+              <option value="">全部地点</option>{places.map(p=><option key={p}>{p}</option>)}
+            </select><Icon name="down"/></label>
+            <button className="ys-fav" aria-pressed={savedOnly} onClick={()=>{setSavedOnly(!savedOnly);setPickId(null)}}><Icon name="save"/>收藏 {saved.length}</button>
+          </div>
+          <div className="ys-tabs" aria-label="评分档位" role="group">{tiers.map(t=>
+            <button key={t.id} aria-pressed={tier===t.id} onClick={()=>setTab(t.id)}
+              aria-label={t.id==="all"?t.name:t.name+" · "+ratingLabel[t.id]}>
+              {t.name}{ratingLabel[t.id]&&<span>{ratingLabel[t.id]}</span>}
+            </button>)}
+          </div>
+          <div className="ys-tags" aria-label="快捷口味筛选" role="group">{quick.map(q=>
+            <button key={q} aria-pressed={tag===q} onClick={()=>{setTag(tag===q?"":q);setPickId(null)}}>{q}</button>)}
+          </div>
         </div>
-        <div className="ys-tabs" aria-label="评分档位" role="group">{tiers.map(t=><button key={t.id} aria-pressed={tier===t.id} onClick={()=>setTab(t.id)}>{t.name}{t.id==="red"?" · 4–5 星":t.id==="mid"?" · 3 星":t.id==="black"?" · 1–2 星":""}</button>)}</div>
-        <div className="ys-tags" aria-label="快捷口味筛选" role="group"><span>快速筛选</span>{quick.map(q=><button key={q} aria-pressed={tag===q} onClick={()=>{setTag(tag===q?"":q);setPickId(null)}}>{q}</button>)}</div>
-        <div className="ys-result"><div className="ys-count" role="status"><b>{filtered.length}</b> 条符合 · {query.trim() ? "按相关度排序" : (tiers.find(t=>t.id===tier)||tiers[0]).desc}</div><div className="ys-actions">
-          {isFiltered&&<button className="ys-reset" onClick={reset}>清空筛选</button>}
-          <button className="ys-random" onClick={roll} disabled={!picks.length} title="只从当前筛选结果的四、五星菜里抽；已下架的不参与"><Icon name="random"/>红榜随机点</button>
-        </div></div>
-        {pick&&<div className="ys-pick" key={pick.id} role="status"><div><small>今日幸运抽签 · {locationOf(pick)} · {pick.score} 星</small><strong>{pick.name}</strong><small>{pick.quote}</small></div><button aria-label="关闭随机推荐" onClick={()=>setPickId(null)}><Icon name="close"/></button></div>}
+        <div className="ys-result">
+          <div className="ys-count" role="status"><b>{filtered.length}</b> 条记录 · {query.trim()?"按相关度排序":"按星级从高到低"}</div>
+          {isFiltered&&<button className="ys-reset" onClick={reset}><Icon name="close"/>清空筛选</button>}
+        </div>
         {filtered.length ? <div className="ys-grid">{filtered.map(d=><article className="ys-card" key={d.id} data-tier={d.score>=4?"red":d.score===3?"mid":"black"} data-kind={kindOf(d.tags)}>
-          <div className="ys-cardtop"><span className="ys-local">{locationOf(d)}</span><button className="ys-book" aria-label={(saved.includes(d.id)?"取消收藏 ":"收藏 ")+d.name} aria-pressed={saved.includes(d.id)} onClick={()=>setSaved(prev=>prev.includes(d.id)?prev.filter(x=>x!==d.id):[...prev,d.id])}><Icon name="save"/></button></div>
+          <div className="ys-cardtop"><i aria-hidden="true"/><span className="ys-local">{locationOf(d)}</span><button className="ys-book" aria-label={(saved.includes(d.id)?"取消收藏 ":"收藏 ")+d.name} aria-pressed={saved.includes(d.id)} onClick={()=>setSaved(prev=>prev.includes(d.id)?prev.filter(x=>x!==d.id):[...prev,d.id])}><Icon name="save"/></button></div>
           <h3>{d.name}</h3><Score score={d.score}/><p className="ys-quote">{d.quote}</p>{d.detail&&<p className="ys-detail">{d.detail}</p>}
           <div className="ys-cardtags">{d.tags.map(q=><span className={q==="已下架"||q==="仅观感"?"ys-unavailable":undefined} key={q}>{q}</span>)}</div>
         </article>)}</div> : <div className="ys-empty">{savedOnly&&!saved.length?"还没收藏。点一道菜右上角的书签，就能把它留在这里。":"这组筛选没有匹配，换个关键词或放宽条件。"} <button onClick={reset}>回到全榜</button></div>}
       </section>
-      <footer className="ys-footer"><span>个人试吃手记</span></footer>
+
+      <footer className="ys-footer"><Icon name="paw"/><span>个人试吃手记</span></footer>
+      <a className="ys-back" aria-label="返回顶部" href="#guide-top"><Icon name="up"/></a>
     </div>
-    <style>{css}</style>
   </main>;
 }
