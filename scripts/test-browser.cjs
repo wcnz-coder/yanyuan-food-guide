@@ -37,6 +37,22 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         const root=page.locator(javaScriptEnabled?'#root main.ys':'#static-menu');
         await root.waitFor();
         if(javaScriptEnabled) await page.locator('#static-menu').waitFor({state:'detached'});
+        if(!baseline){
+          const favicon=page.locator('head link[rel="icon"]');
+          assert.equal(await favicon.count(),1);
+          assert.equal(await favicon.getAttribute('type'),'image/png');
+          assert.equal(await favicon.getAttribute('sizes'),'64x64');
+          const expectedIcon=readFileSync(path.join(__dirname,'../assets/favicon.png')).toString('base64');
+          assert.equal(await favicon.getAttribute('href'),'data:image/png;base64,'+expectedIcon);
+          const iconSize=await favicon.evaluate(async link=>{
+            const img=new Image();
+            img.src=link.href;
+            await img.decode();
+            return [img.naturalWidth,img.naturalHeight];
+          });
+          assert.deepEqual(iconSize,[64,64]);
+          console.log('Favicon: 64x64 embedded PNG decodes; JavaScript '+(javaScriptEnabled?'on':'off')+'.');
+        }
         const cards=root.locator('.ys-card');
         assert.equal(await cards.count(),total);
         assert.deepEqual(await Promise.all(['red','mid','black'].map(t=>root.locator('.ys-card[data-tier="'+t+'"]').count())),counts);
