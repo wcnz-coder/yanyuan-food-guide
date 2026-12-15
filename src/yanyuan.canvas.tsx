@@ -213,11 +213,12 @@ function Specials({showDish}:{showDish:(d:typeof dishes[number])=>void}){
     </header>
     <div className="ys-specials" id="ys-highlights">{fiveStarDishes.map((d,i)=>
       <button className="ys-special" key={d.id} onClick={()=>showDish(d)}>
-        <span className="ys-plate" aria-hidden="true"><i/></span>
         <span className="ys-recipe">
-          <span className="ys-where"><Icon name="place"/>{locationOf(d)}</span>
+          <span className="ys-special-meta">
+            <span className="ys-where"><Icon name="place"/>{locationOf(d)}</span>
+            <Score score={d.score}/>
+          </span>
           <strong>{d.name}</strong>
-          <Score score={d.score}/>
           <small>{i===0?"豆角＋卤肉双拼，擂椒可以多加。":i===1?"土豆泥给得足，辣子鸡够香。":d.quote}</small>
         </span>
         <Icon name="arrow"/>

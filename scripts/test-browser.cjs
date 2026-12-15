@@ -87,7 +87,10 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         assert.equal(await root.locator('.ys-special').filter({hasText:'黄焖排骨（辣）'}).count(),baseline?0:1);
         assert.equal(await root.locator('.ys-special').count(),baseline?4:6);
         if(!baseline){
-          for(const [selector,file] of [['.ys-figure','hero.webp'],['.ys-plate i','foods.webp']]){
+          assert.equal(await root.locator('.ys-special .ys-plate, .ys-special img').count(),0);
+          assert.equal(await root.locator('.ys-special-meta .ys-score[aria-label="5 星"]').count(),6);
+          {
+            const [selector,file]=['.ys-figure','hero.webp'];
             const img=await root.locator(selector).first().evaluate(async el=>{
               const src=getComputedStyle(el).backgroundImage.slice(4,-1).replace(/^["']|["']$/g,'');
               const pic=new Image(); pic.src=src; await pic.decode();
@@ -131,7 +134,7 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
             assert.equal(await root.locator('.ys-specials a').count(),6);
             assert.equal(await root.locator('button').count(),0);
           }
-          console.log('Cover and plate images verified; '+(javaScriptEnabled?'carousel, dish links, random, tier shortcuts and favorites OK.':'static navigation OK.'));
+          console.log('Cover verified and all six featured cards are text-only; '+(javaScriptEnabled?'carousel, dish links, random, tier shortcuts and favorites OK.':'static navigation OK.'));
         }
         const avatar=root.locator('img[alt="作者头像"]');
         assert.equal(await avatar.count(),updated?1:0);

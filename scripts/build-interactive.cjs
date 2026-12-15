@@ -6,8 +6,7 @@ const root=path.resolve(__dirname,'..');
   const src=await fs.readFile(path.join(root,'src','yanyuan.canvas.tsx'),'utf8');
   const asset=async name=>'data:image/webp;base64,'+(await fs.readFile(path.join(root,'assets',name+'.webp'))).toString('base64');
   const skin=(await fs.readFile(path.join(root,'src','paper-theme.css'),'utf8'))
-    .replace('../assets/hero.webp',await asset('hero'))
-    .replace('../assets/foods.webp',await asset('foods'));
+    .replace('../assets/hero.webp',await asset('hero'));
   const bubble=(await fs.readFile(path.join(root,'assets','yanyuan-bubble.woff2'))).toString('base64');
   const notes=(await fs.readFile(path.join(root,'assets','yanyuan-notes.woff2'))).toString('base64');
   const reading=(await fs.readFile(path.join(root,'assets','yanyuan-reading.woff2'))).toString('base64');

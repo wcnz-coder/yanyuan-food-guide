@@ -13,7 +13,6 @@
   --read: "Yanyuan Reading", KaiTi, serif;
   --round: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   --lift: 0 5px 13px rgba(111, 66, 27, .09);
-  --dish-art: url("../assets/foods.webp");
   --sticker-rice: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%234a2e25%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23fff9eb%22%20d%3D%22M14%2035a12%2012%200%200%201%203-14%2011%2011%200%200%201%2015-6c8-3%2017%203%2017%2011%205%204%205%2010%201%2013z%22%2F%3E%3Cpath%20fill%3D%22%23f27366%22%20d%3D%22M9%2034h46v4a19%2019%200%200%201-17%2018H26A19%2019%200%200%201%209%2038z%22%2F%3E%3Cpath%20fill%3D%22%23fff2cf%22%20d%3D%22M22%2056h20l-2%204H24z%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2242%22%20r%3D%222%22%20fill%3D%22%234a2e25%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2242%22%20r%3D%222%22%20fill%3D%22%234a2e25%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M29%2046q3%203.5%206%200M21%2012l-3-5m14%202V3m11%208%203-5%22%2F%3E%3Cellipse%20fill%3D%22%23ff9aa8%22%20stroke%3D%22none%22%20cx%3D%2219%22%20cy%3D%2246%22%20rx%3D%223.5%22%20ry%3D%222%22%2F%3E%3Cellipse%20fill%3D%22%23ff9aa8%22%20stroke%3D%22none%22%20cx%3D%2245%22%20cy%3D%2246%22%20rx%3D%223.5%22%20ry%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --sticker-noodle: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%234a2e25%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2028V11m8%2017V9m8%2019V11%22%20stroke%3D%22%23f7b944%22%20stroke-width%3D%224.2%22%2F%3E%3Cpath%20d%3D%22M16%2012h36m-36%205h36%22%20stroke%3D%22%23d98f4e%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M16%2012h36m-36%205h36%22%20stroke-width%3D%222.4%22%2F%3E%3Cpath%20fill%3D%22%23ffe28a%22%20d%3D%22M11%2028h42a21%2021%200%200%201-42%200z%22%2F%3E%3Cpath%20fill%3D%22%23f48b7c%22%20d%3D%22M12%2033h40c-2%2010-10%2017-20%2017S14%2043%2012%2033z%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2239%22%20r%3D%222%22%20fill%3D%22%234a2e25%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2239%22%20r%3D%222%22%20fill%3D%22%234a2e25%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M29%2043q3%203%206%200%22%2F%3E%3Cellipse%20fill%3D%22%23ffadb8%22%20stroke%3D%22none%22%20cx%3D%2220%22%20cy%3D%2243%22%20rx%3D%223%22%20ry%3D%221.8%22%2F%3E%3Cellipse%20fill%3D%22%23ffadb8%22%20stroke%3D%22none%22%20cx%3D%2244%22%20cy%3D%2243%22%20rx%3D%223%22%20ry%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --sticker-bao: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%234a2e25%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%23fff3dc%22%20d%3D%22M8%2040c0-11%207-19%2014-22%202-1%206-6%207-8l4%204%204-3%205%207c9%204%2014%2011%2014%2022%200%2010-9%2015-24%2015S8%2050%208%2040z%22%2F%3E%3Cpath%20opacity%3D%22.58%22%20d%3D%22m26%2019%203%207m9-7-3%207m-13-4-1%204m21-4%202%204%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2237%22%20r%3D%222.2%22%20fill%3D%22%234a2e25%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2237%22%20r%3D%222.2%22%20fill%3D%22%234a2e25%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M28%2042q4%204%208%200%22%2F%3E%3Cellipse%20fill%3D%22%23ff9aa8%22%20stroke%3D%22none%22%20cx%3D%2219%22%20cy%3D%2242%22%20rx%3D%224%22%20ry%3D%222.4%22%2F%3E%3Cellipse%20fill%3D%22%23ff9aa8%22%20stroke%3D%22none%22%20cx%3D%2245%22%20cy%3D%2242%22%20rx%3D%224%22%20ry%3D%222.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
@@ -185,8 +184,8 @@ html { scrollbar-color: #ce9d71 #fff7e6; scroll-padding-block: 12px; }
 .ys .ys-special {
   --wash: #ffefd4; --tape: #f5ad77;
   position: relative; scroll-snap-align: start; text-align: left;
-  display: grid; grid-template-columns: 43% minmax(0,1fr); align-items: center; gap: 12px;
-  min-height: 198px; padding: 22px 17px 22px 12px;
+  display: flex; align-items: flex-start;
+  min-height: 131px; padding: 19px 17px 18px;
   background: var(--wash); border: 1.5px solid var(--tape);
   border-color: color-mix(in srgb,var(--tape) 68%, #9b703c);
   border-radius: 19px; box-shadow: 0 4px 7px #5b35230d;
@@ -201,23 +200,16 @@ html { scrollbar-color: #ce9d71 #fff7e6; scroll-padding-block: 12px; }
   opacity: .83; transform: rotate(-5deg); border-radius: 1px;
 }
 .ys-special:nth-child(even)::before { transform: rotate(5deg); }
-.ys-plate { position: relative; aspect-ratio: 1; width: 100%; }
-.ys-plate i {
-  display: block; height: 100%; width: 100%; background: var(--dish-art) var(--sx,0%) var(--sy,0%)/300% 200% no-repeat;
-  filter: drop-shadow(0 6px 4px #60311522);
-}
-.ys-special:nth-child(3n+2) { --sx: 50%; }
-.ys-special:nth-child(3n) { --sx: 100%; }
-.ys-special:nth-child(n+4) { --sy: 100%; }
-.ys-special:nth-child(5) .ys-plate i { clip-path: inset(0 1.6% 0 0); }
 .ys-special .ic-arrow { position: absolute; bottom: 11px; right: 15px; width: 18px; }
-.ys-recipe { display: flex; flex-direction: column; gap: 6px; }
+.ys-recipe { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 6px; }
+.ys-special-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; row-gap: 3px; }
+.ys-special-meta .ys-star { width: 14px; height: 14px; }
 .ys-where, .ys-local { font: 600 13px/1.5 var(--round); color: #704b36; }
 .ys-where .ys-icon { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; }
 .ys-recipe strong { font: 400 22px/1.25 var(--notes); -webkit-text-stroke: .48px; text-wrap: balance; }
 .ys-recipe small {
   color: #63493b; font: 400 15px/1.5 var(--read); display: -webkit-box;
-  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 5px;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-right: 23px;
 }
 .ys-score { display: inline-flex; align-items: center; gap: 2px; }
 .ys-star { stroke-width: 1.3; stroke-linejoin: round; }
@@ -415,8 +407,7 @@ html { scrollbar-color: #ce9d71 #fff7e6; scroll-padding-block: 12px; }
   .ys-strip span { font-size: 13px; }
   .ys-specials { --gap: 14px; grid-auto-columns: clamp(272px,83vw,380px); }
   #static-menu .ys-specials { grid-template-columns: 1fr; }
-  .ys .ys-special { min-height: 174px; padding: 15px 16px 18px 10px; gap: 10px; }
-  .ys-plate { max-width: 160px; justify-self: center; }
+  .ys .ys-special { min-height: 113px; padding: 15px; }
   .ys-recipe { gap: 4px; }
   .ys-recipe small { font-size: 14px; }
   .ys-heading { margin-bottom: 14px; }
