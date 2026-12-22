@@ -135,7 +135,7 @@ export function SpotlightCard({
   const mouseY = useMotionValue(-300);
   const reduced = useReducedMotion();
 
-  const background = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, ${spotlightColor}, transparent 72%)`;
+  const background = useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(255, 255, 255, 0.78), ${spotlightColor} 42%, transparent 72%)`;
 
   function handleMouseMove(e: MouseEvent<HTMLElement>) {
     if (!apple || reduced) return;
@@ -342,7 +342,7 @@ export function CornerThemeDock({
                 <motion.span
                   layoutId="ys-theme-thumb"
                   className="ys-theme-thumb"
-                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 460, damping: 34 }}
+                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 390, damping: 27, mass: 0.9 }}
                   aria-hidden="true"
                 />
               )}
