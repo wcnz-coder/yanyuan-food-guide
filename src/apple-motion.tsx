@@ -135,7 +135,7 @@ export function SpotlightCard({
   const mouseY = useMotionValue(-300);
   const reduced = useReducedMotion();
 
-  const background = useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(255, 255, 255, 0.78), ${spotlightColor} 42%, transparent 72%)`;
+  const background = useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(255, 255, 255, 0.14), ${spotlightColor} 45%, transparent 74%)`;
 
   function handleMouseMove(e: MouseEvent<HTMLElement>) {
     if (!apple || reduced) return;
@@ -198,7 +198,7 @@ export function AppleHeroStage({
   const rotateY = useTransform(smoothX, [0, 1], [-7.5, 7.5]);
   const glareX = useTransform(smoothX, [0, 1], ["12%", "88%"]);
   const glareY = useTransform(smoothY, [0, 1], ["12%", "88%"]);
-  const glareBg = useMotionTemplate`radial-gradient(360px circle at ${glareX} ${glareY}, rgba(255, 255, 255, 0.72), transparent 68%)`;
+  const glareBg = useMotionTemplate`radial-gradient(360px circle at ${glareX} ${glareY}, rgba(255, 255, 255, 0.22), transparent 65%)`;
 
   useEffect(() => {
     if (reduced || fiveStarItems.length <= 1) return;

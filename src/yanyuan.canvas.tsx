@@ -269,6 +269,8 @@ export default function YanyuanFoodGuide(){
     try {
       document.documentElement.dataset.theme = themeMode;
       window.localStorage.setItem("yanyuan-theme-v1", themeMode);
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", themeMode === "apple" ? "dark" : "light");
     } catch {}
   },[themeMode]);
   const [tier,setTier] = useState("all");
