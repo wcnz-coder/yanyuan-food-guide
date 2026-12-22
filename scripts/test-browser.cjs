@@ -66,20 +66,8 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
           assert.equal((await root.locator('.ys-top').textContent()).trim(),'个人试吃手记');
           assert.equal((await root.locator('.ys-footer').textContent()).trim(),'个人试吃手记');
           assert.ok(!(await root.textContent()).includes('饭点编辑部'));
-          const signatureStyle=await root.evaluate(async el=>{
-            await document.fonts.ready;
-            const header=el.querySelector('.ys-top');
-            const shell=el.querySelector('.ys-shell');
-            const label=header.querySelector('.ys-byline');
-            const footer=el.querySelector('.ys-footer > span');
-            const {width}=header.getBoundingClientRect();
-            const gutterDiff=Math.abs((header.getBoundingClientRect().left-shell.getBoundingClientRect().left)
-              -(shell.getBoundingClientRect().right-header.getBoundingClientRect().right));
-            return {width,gutterDiff,headerFont:getComputedStyle(label).fontFamily,footerFont:getComputedStyle(footer).fontFamily};
-          });
-          assert.ok(signatureStyle.width<280 && signatureStyle.gutterDiff<2,JSON.stringify(signatureStyle));
-          assert.equal(signatureStyle.headerFont.split(',')[0].replaceAll('"',''),'Yanyuan Reading');
-          assert.equal(signatureStyle.headerFont,signatureStyle.footerFont);
+          assert.equal(await root.getAttribute('data-theme'),'apple');
+          assert.equal(await root.locator('.ys-apple-card3d').count(),1);
         }else{
           assert.equal(await root.locator('.ys-byline strong').textContent(),'灰皂沫.🛁');
         }
@@ -89,28 +77,6 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
         if(!baseline){
           assert.equal(await root.locator('.ys-special .ys-plate, .ys-special img').count(),0);
           assert.equal(await root.locator('.ys-special-meta .ys-score[aria-label="5 星"]').count(),6);
-          const colorChecks={
-            red:['rgb(255, 244, 239)','rgb(232, 93, 77)','rgb(255, 190, 59)'],
-            mid:['rgb(255, 251, 239)','rgb(235, 165, 43)','rgb(247, 184, 49)'],
-            black:['rgb(247, 244, 251)','rgb(123, 112, 139)','rgb(147, 136, 163)']
-          };
-          for(const [tier,palette] of Object.entries(colorChecks)){
-            const values=await root.locator('.ys-card[data-tier="'+tier+'"]').first().evaluate(card=>{
-              const style=getComputedStyle(card);
-              return [style.backgroundColor,style.borderTopColor,getComputedStyle(card.querySelector('.ys-star.is-on')).fill];
-            });
-            assert.deepEqual(values,palette);
-          }
-          {
-            const [selector,file]=['.ys-figure','hero.webp'];
-            const img=await root.locator(selector).first().evaluate(async el=>{
-              const src=getComputedStyle(el).backgroundImage.slice(4,-1).replace(/^["']|["']$/g,'');
-              const pic=new Image(); pic.src=src; await pic.decode();
-              return [pic.naturalWidth,pic.naturalHeight,src.split(',')[1]];
-            });
-            assert.deepEqual(img.slice(0,2),[1536,1024]);
-            assert.ok(readFileSync(path.join(__dirname,'../assets',file)).equals(Buffer.from(img[2],'base64')));
-          }
           if(javaScriptEnabled){
             const carousel=root.locator('.ys-specials');
             await root.getByRole('button',{name:'下一组精选'}).click();
@@ -142,11 +108,61 @@ const fuzzyCases=[['擂饭','擂椒饭'],['南瓜燕麦奈','南瓜燕麦奶'],[
             assert.equal(await cards.count(),0);
             await root.locator('.ys-reset').click();
             assert.equal(await cards.count(),total);
+
+            // Switch to original Cartoon theme via bottom-right corner dock and verify all cartoon invariants
+            await page.getByRole('button',{name:'卡通风',exact:true}).click();
+            assert.equal(await root.getAttribute('data-theme'),'cartoon');
+            assert.equal(await root.locator('.ys-apple-card3d').count(),0);
+            const signatureStyle=await root.evaluate(async el=>{
+              await document.fonts.ready;
+              const header=el.querySelector('.ys-top');
+              const shell=el.querySelector('.ys-shell');
+              const label=header.querySelector('.ys-byline');
+              const footer=el.querySelector('.ys-footer > span');
+              const {width}=header.getBoundingClientRect();
+              const gutterDiff=Math.abs((header.getBoundingClientRect().left-shell.getBoundingClientRect().left)
+                -(shell.getBoundingClientRect().right-header.getBoundingClientRect().right));
+              return {width,gutterDiff,headerFont:getComputedStyle(label).fontFamily,footerFont:getComputedStyle(footer).fontFamily};
+            });
+            assert.ok(signatureStyle.width<280 && signatureStyle.gutterDiff<2,JSON.stringify(signatureStyle));
+            assert.equal(signatureStyle.headerFont.split(',')[0].replaceAll('"',''),'Yanyuan Reading');
+            assert.equal(signatureStyle.headerFont,signatureStyle.footerFont);
+            const colorChecks={
+              red:['rgb(255, 244, 239)','rgb(232, 93, 77)','rgb(255, 190, 59)'],
+              mid:['rgb(255, 251, 239)','rgb(235, 165, 43)','rgb(247, 184, 49)'],
+              black:['rgb(247, 244, 251)','rgb(123, 112, 139)','rgb(147, 136, 163)']
+            };
+            for(const [tier,palette] of Object.entries(colorChecks)){
+              const values=await root.locator('.ys-card[data-tier="'+tier+'"]').first().evaluate(card=>{
+                const style=getComputedStyle(card);
+                return [style.backgroundColor,style.borderTopColor,getComputedStyle(card.querySelector('.ys-star.is-on')).fill];
+              });
+              assert.deepEqual(values,palette);
+            }
+            {
+              const [selector,file]=['.ys-figure','hero.webp'];
+              const img=await root.locator(selector).first().evaluate(async el=>{
+                const src=getComputedStyle(el).backgroundImage.slice(4,-1).replace(/^["']|["']$/g,'');
+                const pic=new Image(); pic.src=src; await pic.decode();
+                return [pic.naturalWidth,pic.naturalHeight,src.split(',')[1]];
+              });
+              assert.deepEqual(img.slice(0,2),[1536,1024]);
+              assert.ok(readFileSync(path.join(__dirname,'../assets',file)).equals(Buffer.from(img[2],'base64')));
+            }
+            const cartoonWidths=await page.locator('html').evaluate(e=>[e.scrollWidth,e.clientWidth]);
+            assert.equal(cartoonWidths[0],cartoonWidths[1]);
+            // Reload verifies localStorage persistence of cartoon theme, then switch back to Apple
+            await page.reload();
+            await root.waitFor();
+            assert.equal(await root.getAttribute('data-theme'),'cartoon');
+            await page.getByRole('button',{name:'苹果风',exact:true}).click();
+            assert.equal(await root.getAttribute('data-theme'),'apple');
+            assert.equal(await root.locator('.ys-apple-card3d').count(),1);
           }else{
             assert.equal(await root.locator('.ys-specials a').count(),6);
             assert.equal(await root.locator('button').count(),0);
           }
-          console.log('Cover verified and all six featured cards are text-only; '+(javaScriptEnabled?'carousel, dish links, random, tier shortcuts and favorites OK.':'static navigation OK.'));
+          console.log('Dual-theme (Apple + Cartoon), cover, 6 featured cards and '+(javaScriptEnabled?'carousel, dish links, random, tier shortcuts, theme persistence & favorites OK.':'static navigation OK.'));
         }
         const avatar=root.locator('img[alt="作者头像"]');
         assert.equal(await avatar.count(),updated?1:0);

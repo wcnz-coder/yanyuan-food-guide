@@ -1,4 +1,14 @@
+import { useEffect } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useState, useMemo, useCanvasState } from "cursor/canvas";
+import {
+  AnimatedNumber,
+  AppleHeroStage,
+  CornerThemeDock,
+  RippleButton,
+  SpotlightCard,
+  type ThemeMode,
+} from "./apple-motion";
 
 type Dish = readonly [place: string, window: string, name: string, score: number, quote: string, detail: string, tags: readonly string[]];
 const menu: readonly Dish[] = [
@@ -202,7 +212,23 @@ function turnPage(direction:number){
   row.scrollTo({left:next});
 }
 
-function Specials({showDish}:{showDish:(d:typeof dishes[number])=>void}){
+function readInitialTheme(): ThemeMode {
+  try {
+    const param = new URLSearchParams(window.location.search).get("theme");
+    if (param === "cartoon" || param === "apple") return param;
+    const stored = window.localStorage.getItem("yanyuan-theme-v1");
+    if (stored === "cartoon" || stored === "apple") return stored;
+  } catch {}
+  return "apple";
+}
+
+function spotlightForTier(score:number){
+  if(score>=4) return "rgba(255, 59, 48, 0.085)";
+  if(score===3) return "rgba(245, 158, 11, 0.09)";
+  return "rgba(110, 110, 115, 0.09)";
+}
+
+function Specials({showDish,isApple}:{showDish:(d:typeof dishes[number])=>void;isApple:boolean}){
   return <section className="ys-feature" id="ys-feature" aria-labelledby="ys-best-title">
     <header className="ys-heading">
       <h2 id="ys-best-title"><i aria-hidden="true"/>五星精选</h2>
@@ -212,7 +238,7 @@ function Specials({showDish}:{showDish:(d:typeof dishes[number])=>void}){
       </div>
     </header>
     <div className="ys-specials" id="ys-highlights">{fiveStarDishes.map((d,i)=>
-      <button className="ys-special" key={d.id} onClick={()=>showDish(d)}>
+      <SpotlightCard as="button" type="button" apple={isApple} spotlightColor="rgba(0, 113, 227, 0.1)" className="ys-special" key={d.id} onClick={()=>showDish(d)}>
         <span className="ys-recipe">
           <span className="ys-special-meta">
             <span className="ys-where"><Icon name="place"/>{locationOf(d)}</span>
@@ -222,12 +248,29 @@ function Specials({showDish}:{showDish:(d:typeof dishes[number])=>void}){
           <small>{i===0?"豆角＋卤肉双拼，擂椒可以多加。":i===1?"土豆泥给得足，辣子鸡够香。":d.quote}</small>
         </span>
         <Icon name="arrow"/>
-      </button>)}
+      </SpotlightCard>)}
     </div>
   </section>;
 }
 
+const heroFeatureItems = fiveStarDishes.map((d,i)=>({
+  id: d.id,
+  name: d.name,
+  location: locationOf(d),
+  quote: i===0?"豆角＋卤肉双拼，擂椒可以多加。":i===1?"土豆泥给得足，辣子鸡够香。":d.quote,
+  score: d.score,
+}));
+const redTotal = dishes.filter(d=>d.score>=4).length;
+
 export default function YanyuanFoodGuide(){
+  const [themeMode,setThemeMode] = useState<ThemeMode>(readInitialTheme);
+  const isApple = themeMode === "apple";
+  useEffect(()=>{
+    try {
+      document.documentElement.dataset.theme = themeMode;
+      window.localStorage.setItem("yanyuan-theme-v1", themeMode);
+    } catch {}
+  },[themeMode]);
   const [tier,setTier] = useState("all");
   const [place,setPlace] = useState("");
   const [query,setQuery] = useState("");
@@ -256,6 +299,10 @@ export default function YanyuanFoodGuide(){
   function showDish(d:typeof dishes[number]){
     reset(); setPlace(d.place); setQuery(d.name); jump();
   }
+  function showDishById(id:number){
+    const found = dishes.find(d=>d.id===id);
+    if(found) showDish(found);
+  }
   function roll(pool=picks){
     const options=pool.length>1 ? pool.filter(d=>d.id!==pickId) : pool;
     if(options.length) setPickId(options[Math.floor(Math.random()*options.length)].id);
@@ -263,7 +310,7 @@ export default function YanyuanFoodGuide(){
   function openTier(id:string){
     reset(); setTab(id); jump();
   }
-  return <main className="ys">
+  return <MotionConfig reducedMotion="user"><main className="ys" data-theme={themeMode}>
     <div className="ys-shell" id="guide-top">
       <header className="ys-mast">
         <nav className="ys-mainlinks" aria-label="手记导航">
@@ -276,77 +323,99 @@ export default function YanyuanFoodGuide(){
           <Icon name="paw"/>
         </div>
         <div className="ys-shortcuts" data-live="">
-          <button className="ys-find" aria-label="去搜索" onClick={()=>{
+          <button type="button" className="ys-find" aria-label="去搜索" onClick={()=>{
             document.getElementById('dish-search')?.focus({preventScroll:true});jump();
           }}><Icon name="search"/></button>
-          <button className="ys-saved" aria-label={"我的收藏 "+saved.length} onClick={()=>{reset();setSavedOnly(true);jump()}}>
+          <RippleButton type="button" apple={isApple} className="ys-saved" aria-label={"我的收藏 "+saved.length} onClick={()=>{reset();setSavedOnly(true);jump()}}>
             <Icon name="save"/><span>我的收藏</span>{saved.length>0&&<b>{saved.length}</b>}
-          </button>
+          </RippleButton>
         </div>
       </header>
       <section className="ys-hero" aria-labelledby="ys-title">
         <div className="ys-copy">
+          {isApple && <div className="ys-apple-kicker"><span>个人试吃档案 · 燕园食鉴</span></div>}
           <h1 id="ys-title"><span>燕园美食</span><em>红黑榜</em></h1>
           <p className="ys-deck"><span>从「我溺爱」到「拉完了」。</span>哪些值得专门跑一趟，哪些再火也不回购？</p>
           <div className="ys-hero-actions">
             <a href="#yanyuan-menu" className="ys-cta">打开榜单 <Icon name="arrow"/></a>
-            <button className="ys-lucky" data-live="" onClick={()=>{reset();roll(recommended);jump()}}><Icon name="random"/>随机吃什么</button>
+            <RippleButton type="button" apple={isApple} className="ys-lucky" data-live="" onClick={()=>{reset();roll(recommended);jump()}}><Icon name="random"/>随机吃什么</RippleButton>
           </div>
         </div>
-        <div className="ys-figure" role="img" aria-label="戴圣诞帽的黑猫捧着一大碗面，身后是燕园的湖和塔"/>
+        <div className="ys-figure" role={isApple ? undefined : "img"} aria-label={isApple ? undefined : "戴圣诞帽的黑猫捧着一大碗面，身后是燕园的湖和塔"}>
+          {isApple && <AppleHeroStage total={dishes.length} redCount={redTotal} fiveStarItems={heroFeatureItems} onSelectDish={showDishById}/>}
+        </div>
       </section>
       <nav className="ys-strip" aria-label="榜单速览">
-        {tiers.map(t => <button key={t.id} onClick={()=>openTier(t.id)}>
-          <i aria-hidden="true"/><span>{t.id==="all"?"全部记录":t.name}</span>
-          <b>{pad(dishes.filter(d=>t.test(d.score)).length)}</b>
-        </button>)}
+        {tiers.map(t => {
+          const count = dishes.filter(d=>t.test(d.score)).length;
+          return <RippleButton type="button" apple={isApple} key={t.id} onClick={()=>openTier(t.id)}>
+            <i aria-hidden="true"/><span>{t.id==="all"?"全部记录":t.name}</span>
+            <b><AnimatedNumber value={count} padDigits={2} active={isApple}/></b>
+          </RippleButton>;
+        })}
       </nav>
-      <Specials showDish={showDish}/>
+      <Specials showDish={showDish} isApple={isApple}/>
       <section className="ys-list" id="yanyuan-menu" aria-labelledby="ys-list">
         <header className="ys-heading">
           <h2 id="ys-list"><i aria-hidden="true"/>试吃全榜</h2>
-          <button className="ys-random" data-live="" onClick={()=>roll()} disabled={!picks.length}
-            title="从当前结果的四、五星菜里抽，已下架的不参与"><Icon name="random"/>红榜随机点</button>
+          <RippleButton type="button" apple={isApple} className="ys-random" data-live="" onClick={()=>roll()} disabled={!picks.length}
+            title="从当前结果的四、五星菜里抽，已下架的不参与"><Icon name="random"/>红榜随机点</RippleButton>
         </header>
-        {pick&&<div className="ys-pick" key={pick.id} role="status">
-          <div>
-            <small>今天吃这个！ · {locationOf(pick)} · {pick.score} 星</small>
-            <strong>{pick.name}</strong><p>{pick.quote}</p>
-          </div>
-          <button className="ys-open" onClick={()=>showDish(pick)}>看点评 <Icon name="arrow"/></button>
-          <button className="ys-dismiss" aria-label="关闭随机推荐" onClick={()=>setPickId(null)}><Icon name="close"/></button>
-        </div>}
+        <AnimatePresence mode="wait">
+          {pick&&<motion.div
+            className="ys-pick"
+            key={pick.id}
+            role="status"
+            initial={isApple ? {opacity:0,y:10,scale:0.985} : false}
+            animate={{opacity:1,y:0,scale:1}}
+            exit={isApple ? {opacity:0,y:-6,scale:0.985} : undefined}
+            transition={{type:"spring",stiffness:420,damping:32}}
+          >
+            <div>
+              <small>今天吃这个！ · {locationOf(pick)} · {pick.score} 星</small>
+              <strong>{pick.name}</strong><p>{pick.quote}</p>
+            </div>
+            <RippleButton type="button" apple={isApple} className="ys-open" onClick={()=>showDish(pick)}>看点评 <Icon name="arrow"/></RippleButton>
+            <button type="button" className="ys-dismiss" aria-label="关闭随机推荐" onClick={()=>setPickId(null)}><Icon name="close"/></button>
+          </motion.div>}
+        </AnimatePresence>
         <div className="ys-filters">
           <div className="ys-controls">
             <label className="ys-search"><Icon name="search"/><input id="dish-search" type="search" aria-label="搜索菜名或口味" placeholder="搜菜名、食堂或口味" value={query} onChange={e=>{setQuery(e.target.value);setPickId(null)}}/></label>
             <label className="ys-location"><Icon name="place"/><select className="ys-select" aria-label="用餐地点" value={place} onChange={e=>{setPlace(e.target.value);setPickId(null)}}>
               <option value="">全部地点</option>{places.map(p=><option key={p}>{p}</option>)}
             </select><Icon name="down"/></label>
-            <button className="ys-fav" aria-pressed={savedOnly} onClick={()=>{setSavedOnly(!savedOnly);setPickId(null)}}><Icon name="save"/>收藏 {saved.length}</button>
+            <RippleButton type="button" apple={isApple} className="ys-fav" aria-pressed={savedOnly} onClick={()=>{setSavedOnly(!savedOnly);setPickId(null)}}><Icon name="save"/>收藏 {saved.length}</RippleButton>
           </div>
-          <div className="ys-tabs" aria-label="评分档位" role="group">{tiers.map(t=>
-            <button key={t.id} aria-pressed={tier===t.id} onClick={()=>setTab(t.id)}
+          <div className="ys-tabs" aria-label="评分档位" role="group">{tiers.map(t=>{
+            const active = tier===t.id;
+            return <RippleButton type="button" apple={isApple} key={t.id} aria-pressed={active} onClick={()=>setTab(t.id)}
               aria-label={t.id==="all"?t.name:t.name+" · "+ratingLabel[t.id]}>
-              {t.name}{ratingLabel[t.id]&&<span>{ratingLabel[t.id]}</span>}
-            </button>)}
+              {isApple ? <>
+                {active && <motion.span layoutId="ys-apple-tier-pill" className="ys-tab-pill" transition={{type:"spring",stiffness:460,damping:34}} aria-hidden="true"/>}
+                <span className="ys-tab-text">{t.name}{ratingLabel[t.id]&&<em> · {ratingLabel[t.id]}</em>}</span>
+              </> : <>{t.name}{ratingLabel[t.id]&&<span>{ratingLabel[t.id]}</span>}</>}
+            </RippleButton>;
+          })}
           </div>
           <div className="ys-tags" aria-label="快捷口味筛选" role="group">{quick.map(q=>
-            <button key={q} aria-pressed={tag===q} onClick={()=>{setTag(tag===q?"":q);setPickId(null)}}>{q}</button>)}
+            <RippleButton type="button" apple={isApple} key={q} aria-pressed={tag===q} onClick={()=>{setTag(tag===q?"":q);setPickId(null)}}>{q}</RippleButton>)}
           </div>
         </div>
         <div className="ys-result">
-          <div className="ys-count" role="status"><b>{filtered.length}</b> 条记录 · {query.trim()?"按相关度排序":"按星级从高到低"}</div>
-          {isFiltered&&<button className="ys-reset" onClick={reset}><Icon name="close"/>清空筛选</button>}
+          <div className="ys-count" role="status"><b><AnimatedNumber value={filtered.length} active={isApple}/></b> 条记录 · {query.trim()?"按相关度排序":"按星级从高到低"}</div>
+          {isFiltered&&<button type="button" className="ys-reset" onClick={reset}><Icon name="close"/>清空筛选</button>}
         </div>
-        {filtered.length ? <div className="ys-grid">{filtered.map(d=><article className="ys-card" key={d.id} data-tier={d.score>=4?"red":d.score===3?"mid":"black"} data-kind={kindOf(d.tags)}>
-          <div className="ys-cardtop"><i aria-hidden="true"/><span className="ys-local">{locationOf(d)}</span><button className="ys-book" aria-label={(saved.includes(d.id)?"取消收藏 ":"收藏 ")+d.name} aria-pressed={saved.includes(d.id)} onClick={()=>setSaved(prev=>prev.includes(d.id)?prev.filter(x=>x!==d.id):[...prev,d.id])}><Icon name="save"/></button></div>
+        {filtered.length ? <div className="ys-grid">{filtered.map(d=><SpotlightCard as="article" apple={isApple} spotlightColor={spotlightForTier(d.score)} className="ys-card" key={d.id} data-tier={d.score>=4?"red":d.score===3?"mid":"black"} data-kind={kindOf(d.tags)}>
+          <div className="ys-cardtop"><i aria-hidden="true"/><span className="ys-local">{locationOf(d)}</span><button type="button" className="ys-book" aria-label={(saved.includes(d.id)?"取消收藏 ":"收藏 ")+d.name} aria-pressed={saved.includes(d.id)} onClick={()=>setSaved(prev=>prev.includes(d.id)?prev.filter(x=>x!==d.id):[...prev,d.id])}><Icon name="save"/></button></div>
           <h3>{d.name}</h3><Score score={d.score}/><p className="ys-quote">{d.quote}</p>{d.detail&&<p className="ys-detail">{d.detail}</p>}
           <div className="ys-cardtags">{d.tags.map(q=><span className={q==="已下架"||q==="仅观感"?"ys-unavailable":undefined} key={q}>{q}</span>)}</div>
-        </article>)}</div> : <div className="ys-empty">{savedOnly&&!saved.length?"还没收藏。点一道菜右上角的书签，就能把它留在这里。":"这组筛选没有匹配，换个关键词或放宽条件。"} <button onClick={reset}>回到全榜</button></div>}
+        </SpotlightCard>)}</div> : <div className="ys-empty">{savedOnly&&!saved.length?"还没收藏。点一道菜右上角的书签，就能把它留在这里。":"这组筛选没有匹配，换个关键词或放宽条件。"} <button type="button" onClick={reset}>回到全榜</button></div>}
       </section>
 
       <footer className="ys-footer"><Icon name="paw"/><span>个人试吃手记</span></footer>
       <a className="ys-back" aria-label="返回顶部" href="#guide-top"><Icon name="up"/></a>
+      <CornerThemeDock themeMode={themeMode} onChange={setThemeMode}/>
     </div>
-  </main>;
+  </main></MotionConfig>;
 }
